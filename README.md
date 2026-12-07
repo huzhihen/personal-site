@@ -2,7 +2,7 @@
 
 个人主页：拾光集静态页面 + 可以走进去的 3D 世界「My Home」。
 
-- 站点：<https://huzhihen.github.io/personal-site/>
+- 站点（启用 GitHub Pages 后）：<https://huzhihen.github.io/personal-site/>
 - GitHub：<https://github.com/huzhihen>
 - 邮箱：<zhihenghu@nuaa.edu.cn>
 
@@ -71,6 +71,7 @@ python3 homecraft/tools/serve.py --lan
 2. 分支选择 `main`，目录选择 `/ (root)`
 3. 推送后访问 `https://huzhihen.github.io/personal-site/`
 
+如果仓库是私有的，GitHub Pages 需要账号套餐支持；也可以把仓库改为公开。
 3D 世界会随仓库一起发布在 `/homecraft/` 路径下。
 
 ## 内容修改
