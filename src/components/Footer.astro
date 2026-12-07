@@ -1,0 +1,42 @@
+---
+import { SITE, withBase } from '../lib/site.js'
+---
+
+<footer class="site-footer" id="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href={withBase('/')}>
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+        <span class="brand-text">
+          <span class="brand-name">{SITE.name}</span>
+          <span class="brand-sub">{SITE.subtitle}</span>
+        </span>
+      </a>
+      <p>
+        这是我的个人数字名片与内容沉淀平台。在这里分享技术、设计、阅读、
+        音乐与摄影的探索，也记录那些不想被时间带走的小事。
+      </p>
+    </div>
+
+    <div class="footer-col">
+      <h3>导航</h3>
+      <a href={withBase('/')}>首页</a>
+      <a href={withBase('/gallery/')}>画廊</a>
+      <a href={withBase('/columns/')}>专栏</a>
+      <a href={withBase('/about/')}>关于我</a>
+    </div>
+
+    <div class="footer-col">
+      <h3>联系</h3>
+      <a href={`mailto:${SITE.email}`}>Email</a>
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={withBase('/about/')}>合作与交流</a>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2026 {SITE.name} · {SITE.author}. 保留所有权利。</span>
+    <span class="footer-note">Designed &amp; built with curiosity.</span>
+    <a class="to-top" href="#main">回到顶部 <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>

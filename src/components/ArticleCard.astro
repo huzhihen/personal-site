@@ -1,0 +1,22 @@
+---
+import { formatDate } from '../lib/content.js'
+import { withBase } from '../lib/site.js'
+
+const { article, delay = 0, heading = 'h2' } = Astro.props
+const Tag = heading
+---
+
+<a
+  class="article-card"
+  href={withBase(`/articles/${article.slug}/`)}
+  data-reveal
+  style={`--delay: ${delay}ms`}
+>
+  <span class="article-cat">{article.category}</span>
+  <Tag class="article-title">{article.title}</Tag>
+  <p class="article-excerpt">{article.description}</p>
+  <div class="article-foot">
+    <span class="article-date">{formatDate(article.date)}</span>
+    <span class="article-arrow" aria-hidden="true">↗</span>
+  </div>
+</a>

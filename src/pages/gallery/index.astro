@@ -1,0 +1,53 @@
+---
+import Base from '../../layouts/Base.astro'
+import WorkCard from '../../components/WorkCard.astro'
+import { getWorks } from '../../lib/content.js'
+import { withBase } from '../../lib/site.js'
+
+const works = getWorks()
+const count = String(works.length).padStart(2, '0')
+const years = works.map((work) => Number(work.year)).filter(Boolean)
+const range = `${Math.min(...years)} — ${Math.max(...years)}`
+---
+
+<Base
+  title="画廊 · 拾光集"
+  description="拾光集画廊：数字艺术、视觉设计、交互实验与影像记录，记录每一次好奇心的形状。"
+  active="gallery"
+  bodyClass="page page-gallery"
+  mainClass="page-main"
+  progress
+>
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <p class="eyebrow" data-reveal>Gallery / 02</p>
+      <h1 class="page-title" data-reveal style="--delay: 80ms">精选<em>作品</em></h1>
+      <p class="page-lede" data-reveal style="--delay: 160ms">
+        把做过的界面、画过的图、拍下的光收在同一处。
+        每一件都是某个时刻的好奇心留下的痕迹，也记录着技术如何慢慢长出温度。
+      </p>
+      <p class="page-meta" data-reveal style="--delay: 240ms">
+        <span>{count} 件作品</span>
+        <span>{range}</span>
+        <span>持续更新</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <div class="page-inner">
+      <div class="work-grid">
+        {
+          works.map((work, i) => (
+            <WorkCard work={work} wide={i === 0} heading="h2" delay={i * 80} />
+          ))
+        }
+      </div>
+
+      <div class="page-next" data-reveal>
+        <span class="page-next-label">下一站</span>
+        <a href={withBase('/columns/')}>读几篇专栏文章 →</a>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,74 @@
+---
+import Base from '../../layouts/Base.astro'
+import { formatDate, getArticles } from '../../lib/content.js'
+import { SITE, withBase } from '../../lib/site.js'
+
+export function getStaticPaths() {
+  const articles = getArticles()
+
+  return articles.map((article, i) => ({
+    params: { slug: article.slug },
+    props: {
+      article,
+      next: articles.length > 1 ? articles[(i + 1) % articles.length] : null,
+      isLast: i === articles.length - 1,
+    },
+  }))
+}
+
+const { article, next, isLast } = Astro.props
+---
+
+<Base
+  title={`${article.title} · 拾光集`}
+  description={article.description}
+  active="columns"
+  bodyClass="article-page"
+  mainClass="article-main"
+  progress
+  articleCss
+>
+  <article>
+    <header class="article-hero">
+      <div class="article-hero-inner">
+        <div class="article-meta">
+          <span class="article-cat">{article.category}</span>
+          <span class="meta-divider" aria-hidden="true"></span>
+          <time datetime={article.date}>{formatDate(article.date)}</time>
+          <span class="meta-divider" aria-hidden="true"></span>
+          <span>{article.minutes || 5} min read</span>
+        </div>
+        <h1 class="article-title">{article.title}</h1>
+        <p class="article-lede">{article.description}</p>
+      </div>
+    </header>
+
+    {
+      article.cover && (
+        <div class="article-cover">
+          <div class="article-cover-frame">
+            <img src={withBase(article.cover)} alt={article.coverAlt || ''} />
+          </div>
+        </div>
+      )
+    }
+
+    <div class="article-body" set:html={article.html}></div>
+
+    <footer class="article-end">
+      <div class="article-end-inner">
+        <a class="back-link" href={withBase('/columns/')}>
+          <span aria-hidden="true">←</span> 返回专栏
+        </a>
+        {
+          next && (
+            <a class="next-link" href={withBase(`/articles/${next.slug}/`)}>
+              <span>{isLast ? '再读一篇' : '下一篇'}</span>
+              <strong>{next.title} →</strong>
+            </a>
+          )
+        }
+      </div>
+    </footer>
+  </article>
+</Base>

@@ -1,0 +1,226 @@
+---
+import Base from '../layouts/Base.astro'
+import ArticleCard from '../components/ArticleCard.astro'
+import WorkCard from '../components/WorkCard.astro'
+import { getArticles, getWorks } from '../lib/content.js'
+import { SITE, homecraftHref, withBase } from '../lib/site.js'
+
+const articles = getArticles().slice(0, 3)
+const works = getWorks()
+const worksTotal = String(works.length).padStart(2, '0')
+---
+
+<Base title={`${SITE.name} · 个人数字花园`} active="home">
+  <section class="hero" id="home">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb--1"></span>
+      <span class="orb orb--2"></span>
+      <span class="hero-slash"></span>
+    </div>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow" data-reveal>人工智能 &amp; 智联万物</p>
+        <h1 class="hero-title">
+          <span class="line" data-reveal style="--delay: 60ms">探索</span>
+          <span class="line line--italic" data-reveal style="--delay: 140ms">算法</span>
+          <span class="line" data-reveal style="--delay: 220ms">美学边界<span class="dot">.</span></span>
+        </h1>
+        <div class="hero-intro" data-reveal style="--delay: 300ms">
+          <p>
+            这是我持续生长的智慧花园——记录技术探索、设计思考与生活灵感。
+            用代码与文字，把日常里值得留存的光，慢慢收集起来。
+          </p>
+        </div>
+        <div class="hero-actions" data-reveal style="--delay: 380ms">
+          <a class="btn btn-primary" href={withBase('/columns/')}>
+            阅读专栏
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn-ghost btn-mc" href={homecraftHref}>我的世界</a>
+        </div>
+      </div>
+
+      <div class="hero-visual" data-reveal style="--delay: 460ms" aria-hidden="true">
+        <div class="orbit">
+          <svg class="orbit-text" viewBox="0 0 400 400">
+            <defs>
+              <path
+                id="orbit-path"
+                d="M200,200 m-152,0 a152,152 0 1,1 304,0 a152,152 0 1,1 -304,0"
+              />
+            </defs>
+            <text>
+              <textPath href="#orbit-path" startOffset="0">
+                OBSERVE • BUILD • DESIGN • ITERATE
+              </textPath>
+            </text>
+          </svg>
+          <div class="orbit-center">
+            <span class="orbit-char">光</span>
+            <span class="orbit-caption">KEEP MAKING</span>
+          </div>
+          <span class="orbit-dot orbit-dot--1"></span>
+          <span class="orbit-dot orbit-dot--2"></span>
+        </div>
+      </div>
+    </div>
+
+    <a class="scroll-hint" href="#about-intro" aria-label="向下滚动">
+      <span class="mouse" aria-hidden="true"></span>
+      <span>Scroll</span>
+    </a>
+  </section>
+
+  <section class="section about" id="about-intro">
+    <div class="section-inner about-grid">
+      <div class="about-copy">
+        <p class="eyebrow" data-reveal>About / 01</p>
+        <h2 class="about-title" data-reveal style="--delay: 80ms">
+          在代码与设计的<br />
+          <em>交汇处思考</em>
+        </h2>
+        <p class="about-text" data-reveal style="--delay: 160ms">
+          技术不该只是冷冰冰的逻辑堆砌，算法也不该只是指标和调参。
+          比起堆功能，我更在意模型是否真的解决了问题、是否让人用得更轻松。
+          白天写代码，晚上拍照片，偶尔写点东西——
+          把复杂的事情做简单，把简单的事情做漂亮。
+        </p>
+        <div class="stats" data-reveal style="--delay: 240ms">
+          <div class="stat">
+            <span class="stat-num">5+</span>
+            <span class="stat-label">年算法开发经验</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">20+</span>
+            <span class="stat-label">篇深度文章</span>
+          </div>
+          <div class="stat">
+            <span class="stat-num">12</span>
+            <span class="stat-label">项作品与实验</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="about-visual" data-reveal style="--delay: 200ms">
+        <div class="about-frame">
+          <img
+            src={withBase('/assets/workspace.jpg')}
+            alt="洒满晨光的木质工作台，放着笔记本、胶片相机与一杯茶"
+            loading="lazy"
+          />
+          <span class="about-tag">My Workspace · 2026</span>
+        </div>
+        <div class="about-badge" aria-hidden="true">
+          <span>Since<br />2022<br />Keep<br />Building</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section works" id="works">
+    <div class="section-inner">
+      <div class="works-head" data-reveal>
+        <div class="works-heading">
+          <p class="eyebrow">Selected / 02</p>
+          <h2 class="works-title">精选<em>作品</em></h2>
+          <p class="works-counter">
+            <span id="works-current">01</span><span class="works-total">/ {worksTotal}</span>
+          </p>
+        </div>
+        <a class="works-hint" href={withBase('/gallery/')}>左右滑动浏览 · 进入完整画廊 <span>→</span></a>
+      </div>
+
+      <div class="works-track" id="works-track" tabindex="0" aria-label="精选作品，可横向滚动">
+        {works.map((work) => <WorkCard work={work} heading="h3" />)}
+      </div>
+
+      <div class="works-progress" aria-hidden="true"><span id="works-progress"></span></div>
+    </div>
+  </section>
+
+  <section class="section writing" id="writing">
+    <div class="section-inner">
+      <div class="writing-head" data-reveal>
+        <div>
+          <p class="eyebrow">Writing / 03</p>
+          <h2 class="writing-title">最新文章</h2>
+        </div>
+        <div class="writing-side">
+          <p class="writing-note">
+            <span class="live-dot" aria-hidden="true"></span>不定期更新
+          </p>
+          <a class="writing-more" href={withBase('/columns/')}>
+            查看全部文章 <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="writing-grid">
+        {articles.map((article, i) => (
+          <ArticleCard article={article} heading="h3" delay={i * 100} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section contact" id="about">
+    <div class="section-inner contact-grid">
+      <div>
+        <p class="eyebrow" data-reveal>About Me / 04</p>
+        <h2 class="contact-title" data-reveal style="--delay: 80ms">
+          保持好奇，<br /><em>持续智造。</em>
+        </h2>
+        <p class="contact-text" data-reveal style="--delay: 160ms">
+          你好，我是 Huzhiheng。一名算法工程师，也是独立创作者。
+          目前专注于算法工程化与创意开发，喜欢把想法尽快做出来，
+          也喜欢在周末带着相机去城市周边走走。
+        </p>
+        <p class="contact-text" data-reveal style="--delay: 220ms">
+          如果你也相信「技术可以有温度」，或者想一起做点有趣的事，非常欢迎写信给我。
+        </p>
+        <div class="chips" data-reveal style="--delay: 280ms">
+          <span class="chip">算法工程</span>
+          <span class="chip">创意开发</span>
+          <span class="chip">摄影</span>
+          <span class="chip">写作</span>
+          <span class="chip">AI 工具</span>
+        </div>
+        <a class="page-link" href={withBase('/about/')}>
+          了解完整故事 <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <aside class="contact-card" data-reveal style="--delay: 200ms">
+        <div>
+          <span class="contact-label">Email</span>
+          <a class="contact-email" href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </div>
+        <div class="contact-row">
+          <span class="contact-label">Location</span>
+          <span class="contact-value">中国 · UTC +8</span>
+        </div>
+        <div class="contact-row">
+          <span class="contact-label">Social</span>
+          <div class="social-row">
+            <a class="social-btn" href={SITE.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                <path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.7 1.25 3.35.95.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.35.78 1.05.78 2.12 0 1.53-.01 2.77-.01 3.15 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/>
+              </svg>
+            </a>
+            <a class="social-btn" href={`mailto:${SITE.email}`} aria-label="发送邮件">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                <path d="m3.8 7.2 8.2 5.8 8.2-5.8" />
+              </svg>
+            </a>
+          </div>
+        </div>
+        <p class="availability">
+          <span class="availability-dot" aria-hidden="true"></span>
+          Open to collaboration
+        </p>
+      </aside>
+    </div>
+  </section>
+</Base>

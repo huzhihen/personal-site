@@ -1,0 +1,30 @@
+---
+import { SITE, withBase } from '../lib/site.js'
+
+const { active = '' } = Astro.props
+const nav = [
+  { key: 'home', label: '首页', sub: 'Home', href: withBase('/') },
+  { key: 'gallery', label: '画廊', sub: 'Gallery', href: withBase('/gallery/') },
+  { key: 'columns', label: '专栏', sub: 'Writing', href: withBase('/columns/') },
+  { key: 'about', label: '关于我', sub: 'About', href: withBase('/about/') },
+]
+---
+
+<div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+  <nav class="mobile-nav" aria-label="移动端导航">
+    {
+      nav.map((item) => (
+        <a href={item.href} aria-current={item.key === active ? 'page' : undefined}>
+          {item.label} <span>{item.sub}</span>
+        </a>
+      ))
+    }
+  </nav>
+  <div class="mobile-menu-foot">
+    <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+    <div class="mobile-socials">
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href={`mailto:${SITE.email}`}>Email</a>
+    </div>
+  </div>
+</div>

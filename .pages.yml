@@ -1,0 +1,87 @@
+media:
+  input: public/uploads
+  output: /uploads
+
+content:
+  - name: articles
+    label: 文章
+    type: collection
+    path: src/content/articles
+    filename: '{year}-{month}-{day}-{primary}.md'
+    view:
+      fields: [title, date, category, draft]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: 标题
+        type: string
+        required: true
+      - name: description
+        label: 摘要
+        type: text
+        required: true
+      - name: category
+        label: 分类
+        type: select
+        options:
+          values: [设计, 思考, 阅读, 技术, 生活]
+        required: true
+      - name: date
+        label: 日期
+        type: date
+        required: true
+      - name: cover
+        label: 封面图
+        type: image
+      - name: coverAlt
+        label: 封面描述
+        type: string
+      - name: minutes
+        label: 阅读时长（分钟）
+        type: number
+        default: 5
+      - name: draft
+        label: 草稿（不发布）
+        type: boolean
+        default: false
+      - name: body
+        label: 正文
+        type: rich-text
+
+  - name: works
+    label: 作品
+    type: collection
+    path: src/content/works
+    view:
+      fields: [title, year, category, order]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: 作品名
+        type: string
+        required: true
+      - name: category
+        label: 类型
+        type: select
+        options:
+          values: [数字艺术, 视觉设计, 交互实验, 摄影随笔, 影像记录, 其他]
+        required: true
+      - name: year
+        label: 年份
+        type: string
+        required: true
+      - name: order
+        label: 排序（从小到大）
+        type: number
+        required: true
+      - name: image
+        label: 图片
+        type: image
+        required: true
+      - name: alt
+        label: 图片描述
+        type: string

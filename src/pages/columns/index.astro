@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro'
+import ArticleCard from '../../components/ArticleCard.astro'
+import { getArticles } from '../../lib/content.js'
+import { withBase } from '../../lib/site.js'
+
+const articles = getArticles()
+const count = String(articles.length).padStart(2, '0')
+---
+
+<Base
+  title="专栏 · 拾光集"
+  description="拾光集专栏：关于技术、设计、阅读与长期主义的文章，不定期更新。"
+  active="columns"
+  bodyClass="page page-columns"
+  mainClass="page-main"
+  progress
+>
+  <section class="page-hero">
+    <div class="page-hero-inner">
+      <p class="eyebrow" data-reveal>Writing / 03</p>
+      <h1 class="page-title" data-reveal style="--delay: 80ms">专栏<em>文章</em></h1>
+      <p class="page-lede" data-reveal style="--delay: 160ms">
+        关于技术、设计、阅读与长期主义的思考。写作是整理思绪的方式，
+        也是把一闪而过的念头留下来、再慢慢想清楚的过程。
+      </p>
+      <p class="page-meta" data-reveal style="--delay: 240ms">
+        <span>{count} 篇文章</span>
+        <span>Notes on code &amp; life</span>
+        <span>不定期更新</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <div class="page-inner">
+      <div class="writing-grid">
+        {
+          articles.map((article, i) => (
+            <ArticleCard article={article} heading="h2" delay={i * 100} />
+          ))
+        }
+      </div>
+
+      <div class="page-next" data-reveal>
+        <span class="page-next-label">下一站</span>
+        <a href={withBase('/gallery/')}>看看精选作品 →</a>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,26 @@
+---
+import { withBase } from '../lib/site.js'
+
+const { work, delay, wide = false, heading = 'h3' } = Astro.props
+const Tag = heading
+const index = String(work.order).padStart(2, '0')
+---
+
+<article
+  class:list={['work-card', wide && 'work-card--wide']}
+  data-reveal
+  style={delay ? `--delay: ${delay}ms` : undefined}
+>
+  <div class="work-media">
+    <span class="work-index">{index}</span>
+    <span class="work-shade" aria-hidden="true"></span>
+    <img src={withBase(work.image)} alt={work.alt || ''} loading="lazy" />
+  </div>
+  <div class="work-meta">
+    <div>
+      <span class="work-kicker">{index} / {work.category}</span>
+      <Tag class="work-title">{work.title}</Tag>
+    </div>
+    <span class="work-year">{work.year}</span>
+  </div>
+</article>

@@ -1,91 +1,160 @@
 # 拾光集 · Personal Site
 
-个人主页：拾光集静态页面 + 可以走进去的 3D 世界「My Home」。
+个人主页：拾光集静态站点 + 可以走进去的 3D 世界「My Home」。
 
 - 站点（启用 GitHub Pages 后）：<https://huzhihen.github.io/personal-site/>
 - GitHub：<https://github.com/huzhihen>
 - 邮箱：<zhihenghu@nuaa.edu.cn>
 
-纯静态 HTML / CSS / JavaScript，无需构建步骤。
+站点用 [Astro](https://astro.build/) 在构建时生成纯静态 HTML，访客端不需要服务器；
+文章、作品和图片都是普通文件，可以通过 Git 或网页后台（Pages CMS）上传。
 
 ## 目录
 
 ```text
 .
-├── index.html          # 首页
-├── about/              # 关于
-├── gallery/            # 画廊
-├── columns/            # 专栏
-├── articles/           # 文章正文
-├── assets/             # 图片、图标等
-├── css/                # 全站样式
-├── js/                 # 交互脚本
-├── homecraft/          # 3D 世界「我的世界」
-├── .nojekyll           # 关闭 GitHub Pages 的 Jekyll 处理
-└── README.md
+├── src/
+│   ├── pages/              # 路由：首页、画廊、专栏、关于、文章详情、RSS
+│   ├── components/         # 页头、页脚、文章卡片、作品卡片
+│   ├── layouts/            # 页面骨架
+│   ├── lib/                # 站点常量与 Markdown 读取
+│   └── content/
+│       ├── articles/       # 文章（Markdown）
+│       └── works/          # 作品（Markdown frontmatter）
+├── public/
+│   ├── assets/             # 现有图片、图标
+│   ├── uploads/            # 后台上传的图片
+│   ├── css/                # 全站样式
+│   ├── js/                 # 交互脚本
+│   └── homecraft/          # 3D 世界「我的世界」
+├── .pages.yml              # Pages CMS 后台配置
+├── astro.config.mjs        # 站点地址与部署路径
+└── package.json
 ```
 
-## 我的世界（homecraft/）
-
-`homecraft/` 基于 [Homecraft](https://github.com/terryHu7/homecraft)（MIT License），
-场景参考其 `examples/terry-home`，并已替换为个人信息。
-
-- 入口页面：`homecraft/index.html`
-- 世界布局：`homecraft/world/layout.js`（岛屿、出生点、站点坐标）
-- 场景搭建：`homecraft/world/build.js`
-- 页面卡片：`homecraft/index.html` 里的 `<article data-station="...">`
-- 皮肤、Dock、留言配置：`homecraft/home.config.js`
-- 站点名称与 logo：`homecraft/homecraft.json`
-- `homecraft/engine/`、`homecraft/vendor/` 是运行时文件，一般不要修改
-
-`homecraft/` 下保留了上游 Homecraft 的完整内容（含 `docs/`、`examples/`、
-`tools/` 和 `plugin/`），方便本地查阅和二次开发；`homecraft/examples/terry-home/`
-是当前世界的上游样板间，仅作参考，站点实际使用的是根级文件。
+`astro.config.mjs` 里的 `base: '/personal-site'` 对应 GitHub Pages 的项目路径。
+如果以后换成自定义域名或 `huzhihen.github.io` 仓库，需要同步修改。
 
 ## 本地预览
 
-在仓库根目录启动一个静态服务器：
+需要 Node.js 22.12 或更高版本。
 
 ```bash
-python3 -m http.server 8899
+npm install
+npm run dev
 ```
 
-然后打开：
+打开 <http://localhost:4321/personal-site/>。开发服务器里 3D 世界的地址是
+<http://localhost:4321/personal-site/homecraft/index.html>；构建后（以及
+GitHub Pages 上）是 `/homecraft/`。
 
-- 整站：<http://127.0.0.1:8899/>
-- 3D 世界：<http://127.0.0.1:8899/homecraft/>
-
-调试 3D 世界时更推荐使用自带服务器（带 `Cache-Control: no-cache` 与 Range 支持）：
+构建与预览产物：
 
 ```bash
-python3 homecraft/tools/serve.py --lan
+npm run build      # 输出到 dist/
+npm run preview
 ```
 
-不要直接双击 `index.html`；`file://` 下浏览器不会加载 ES Module，3D 世界无法启动。
-修改文件后如果页面没变化，请强制刷新（`Ctrl+Shift+R` / `Cmd+Shift+R`）。
+调试 3D 世界时也可以单独使用它自带的服务器（带 `Cache-Control: no-cache`）：
+
+```bash
+python3 public/homecraft/tools/serve.py --lan
+```
+
+## 添加文章
+
+推荐在网页后台操作：
+
+1. 打开 <https://app.pagescms.org>，用 GitHub 登录并授权 `personal-site` 仓库。
+2. 在「文章」里新建，填写标题、摘要、分类、日期，上传封面，写正文后保存。
+3. 后台会把 Markdown 提交到 `src/content/articles/`，把图片放到 `public/uploads/`。
+
+也可以直接手写文件：在 `src/content/articles/` 新建一个 `.md`：
+
+```markdown
+---
+title: 文章标题
+description: 一句话摘要
+category: 设计
+date: "2026-12-07"
+cover: /uploads/cover.webp
+coverAlt: 封面图描述
+minutes: 5
+draft: false
+---
+
+正文用 Markdown 写，支持 `##` 标题、列表、引用和代码。
+```
+
+保存后首页「最新文章」、专栏列表、文章详情页、上一篇/下一篇和 RSS 都会自动更新。
+
+- 草稿：`draft: true` 不会出现在站点上
+- 封面：可以用 `/assets/...` 现有图片，或后台上传后得到的 `/uploads/...`
+- 正文内插图：后台插入的图片会写成 `/uploads/...`，构建时会自动补上 `/personal-site` 前缀
+
+## 添加作品
+
+在 `src/content/works/` 新建 `.md`（可以没有正文）：
+
+```markdown
+---
+title: 作品名
+category: 数字艺术
+year: "2026"
+order: 6
+image: /uploads/work.webp
+alt: 作品描述
+---
+```
+
+`order` 同时控制首页横向轨道和画廊页的排序。保存后两个页面都会自动出现，
+首页的「/ 05」计数也会跟着变。
+
+## 我的世界（public/homecraft/）
+
+`public/homecraft/` 基于 [Homecraft](https://github.com/terryHu7/homecraft)
+（MIT License），场景参考其 `examples/terry-home`，并已替换为个人信息。
+
+- 入口页面：`public/homecraft/index.html`
+- 世界布局：`public/homecraft/world/layout.js`（岛屿、出生点、站点坐标）
+- 场景搭建：`public/homecraft/world/build.js`
+- 页面卡片：`public/homecraft/index.html` 里的 `<article data-station="...">`
+- 皮肤、Dock、留言配置：`public/homecraft/home.config.js`
+- 站点名称与 logo：`public/homecraft/homecraft.json`
+- `engine/`、`vendor/` 是运行时文件，一般不要修改
+
+目录里保留了上游 Homecraft 的完整内容（含 `docs/`、`examples/`、`tools/` 和
+`plugin/`），方便本地查阅和二次开发；`examples/terry-home/` 是当前世界的上游
+样板间，仅作参考，站点实际使用的是目录根部的入口文件。
 
 ## 部署
 
-使用 GitHub Pages 发布：
+构建产物是 `dist/`，其中已经包含 `homecraft/`、CSS、JS 和图片。
+仓库带有 `.github/workflows/deploy.yml`，推送到 `main` 后由 GitHub Actions
+构建并发布到 Pages。
 
-1. 仓库 Settings → Pages → Source 选择 `Deploy from a branch`
-2. 分支选择 `main`，目录选择 `/ (root)`
-3. 推送后访问 `https://huzhihen.github.io/personal-site/`
+1. 仓库 Settings → Pages → Source 选择 `GitHub Actions`
+2. 推到 `main`，等待 Actions 完成
+3. 访问 <https://huzhihen.github.io/personal-site/>
 
-如果仓库是私有的，GitHub Pages 需要账号套餐支持；也可以把仓库改为公开。
-3D 世界会随仓库一起发布在 `/homecraft/` 路径下。
+注意：GitHub Pages 免费账号不支持私有仓库发布。当前仓库如果是私有的，
+需要先改为公开（或在账号套餐支持私有 Pages 后调整 workflow 的
+`if: ${{ !github.event.repository.private }}` 条件）。
 
-## 内容修改
+旧版的 `.nojekyll` 已删除；使用 Actions 上传静态产物时不需要它。
 
-- 首页文案与入口链接：`index.html`
-- 全站配色与版式：`css/style.css`（顶部的 `:root` 变量）
-- 文章与专栏：`articles/*.html`、`columns/index.html`
-- 画廊：`gallery/index.html`
-- 关于页：`about/index.html`
-- 3D 世界：见上方 `homecraft/` 文件列表
+## 修改样式与文案
+
+- 全站配色与版式：`public/css/style.css`（顶部 `:root` 变量）
+- 文章排版：`public/css/article.css`
+- 首页文案、统计数字：`src/pages/index.astro`
+- 关于页：`src/pages/about/index.astro`
+- 页头、页脚：`src/components/Header.astro`、`Footer.astro`
+- 个人信息（邮箱、GitHub）：`src/lib/site.js`
 
 ## 许可与致谢
 
-- 3D 世界基于 [Homecraft](https://github.com/terryHu7/homecraft)，MIT License，见 `homecraft/LICENSE`
+- 3D 世界基于 [Homecraft](https://github.com/terryHu7/homecraft)，MIT License，
+  见 `public/homecraft/LICENSE`
 - 场景参考 Homecraft 的 `examples/terry-home`
-- three.js 以 MIT License 随 `homecraft/vendor/` 分发
+- three.js 以 MIT License 随 `public/homecraft/vendor/` 分发
