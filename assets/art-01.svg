@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img">
+  <defs>
+    <linearGradient id="a1-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5eee2"/>
+      <stop offset=".55" stop-color="#efdfc9"/>
+      <stop offset="1" stop-color="#e4cbae"/>
+    </linearGradient>
+    <radialGradient id="a1-glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#e34a38" stop-opacity=".5"/>
+      <stop offset=".6" stop-color="#e34a38" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#e34a38" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="a1-hill-a" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6d5546"/>
+      <stop offset="1" stop-color="#4a372d"/>
+    </linearGradient>
+    <linearGradient id="a1-hill-b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f2e26"/>
+      <stop offset="1" stop-color="#2a1e19"/>
+    </linearGradient>
+    <filter id="a1-noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#a1-sky)"/>
+  <circle cx="792" cy="248" r="220" fill="url(#a1-glow)"/>
+  <circle cx="792" cy="248" r="96" fill="#e34a38"/>
+  <circle cx="792" cy="248" r="108" fill="none" stroke="#1a1a1a" stroke-opacity=".16" stroke-width="1.5"/>
+
+  <g stroke="#1a1a1a" stroke-opacity=".12" stroke-width="1">
+    <line x1="96" y1="120" x2="356" y2="120"/>
+    <line x1="96" y1="148" x2="272" y2="148"/>
+  </g>
+
+  <path d="M0 468 C 170 402, 300 436, 452 470 C 620 508, 748 452, 900 430 C 1030 412, 1120 432, 1200 452 L1200 675 L0 675 Z" fill="url(#a1-hill-a)" opacity=".85"/>
+  <path d="M0 536 C 150 500, 268 522, 430 552 C 610 586, 790 528, 954 512 C 1074 500, 1148 512, 1200 526 L1200 675 L0 675 Z" fill="url(#a1-hill-b)"/>
+  <path d="M0 596 C 210 566, 380 588, 560 606 C 760 626, 940 590, 1200 604 L1200 675 L0 675 Z" fill="#1f1612"/>
+
+  <g fill="#f7f5f0" opacity=".55">
+    <circle cx="180" cy="214" r="2"/>
+    <circle cx="238" cy="256" r="1.5"/>
+    <circle cx="320" cy="196" r="2"/>
+    <circle cx="1024" cy="168" r="2"/>
+    <circle cx="1094" cy="212" r="1.5"/>
+  </g>
+
+  <rect width="1200" height="675" filter="url(#a1-noise)" opacity=".09" style="mix-blend-mode:multiply"/>
+</svg>

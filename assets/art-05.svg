@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img">
+  <defs>
+    <linearGradient id="a5-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#33251f"/>
+      <stop offset="1" stop-color="#1e1512"/>
+    </linearGradient>
+    <linearGradient id="a5-light" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3ddc0"/>
+      <stop offset=".45" stop-color="#e9a06e"/>
+      <stop offset="1" stop-color="#c25334"/>
+    </linearGradient>
+    <linearGradient id="a5-floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8d4a30" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#1e1512" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="a5-noise" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="675" fill="url(#a5-wall)"/>
+
+  <path d="M420 600 L420 300 C420 190 500 120 600 120 C700 120 780 190 780 300 L780 600 Z" fill="url(#a5-light)"/>
+  <path d="M420 600 L420 300 C420 190 500 120 600 120 C700 120 780 190 780 300 L780 600 Z" fill="none" stroke="#f3ddc0" stroke-opacity=".25" stroke-width="2"/>
+  <path d="M470 600 L470 312 C470 222 532 168 600 168 C668 168 730 222 730 312 L730 600 Z" fill="url(#a5-floor)" opacity=".7"/>
+
+  <line x1="600" y1="120" x2="600" y2="600" stroke="#1e1512" stroke-opacity=".35" stroke-width="2"/>
+
+  <g stroke="#f3ddc0" stroke-opacity=".18" stroke-width="1">
+    <line x1="0" y1="600" x2="1200" y2="600"/>
+    <line x1="0" y1="622" x2="1200" y2="622"/>
+    <line x1="0" y1="644" x2="1200" y2="644"/>
+  </g>
+
+  <g fill="#1e1512" opacity=".55">
+    <rect x="140" y="210" width="64" height="390"/>
+    <rect x="226" y="270" width="38" height="330"/>
+    <rect x="920" y="190" width="84" height="410"/>
+    <rect x="1026" y="300" width="44" height="300"/>
+  </g>
+
+  <circle cx="880" cy="120" r="6" fill="#e34a38"/>
+  <line x1="880" y1="140" x2="880" y2="210" stroke="#e34a38" stroke-opacity=".6" stroke-width="1.5"/>
+
+  <g fill="#f3ddc0" fill-opacity=".5" font-family="Georgia, serif">
+    <text x="96" y="96" font-size="13" letter-spacing="6">LIGHT OF THE OLD TOWN</text>
+    <text x="96" y="122" font-size="11" letter-spacing="4">05 / 2024</text>
+  </g>
+
+  <rect width="1200" height="675" filter="url(#a5-noise)" opacity=".1" style="mix-blend-mode:overlay"/>
+</svg>

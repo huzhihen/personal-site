@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>给个人网站留一点呼吸感 · 拾光集</title>
+    <meta
+      name="description"
+      content="谈留白、节奏与衬线字体，如何让一个个人网站从「能看」变成「想停留」。"
+    />
+    <meta name="theme-color" content="#f7f5f0" />
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Noto+Serif+SC:ital,wght@0,400;0,700;0,900;1,300;1,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/article.css" />
+    <script>
+      (function () {
+        document.documentElement.classList.add('js')
+        try {
+          var saved = localStorage.getItem('theme')
+          var hour = new Date().getHours()
+          var dark = saved ? saved === 'dark' : hour < 6 || hour >= 18
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        } catch (e) {
+          document.documentElement.dataset.theme = 'light'
+        }
+      })()
+    </script>
+  </head>
+  <body class="article-page">
+    <div class="grain" aria-hidden="true"></div>
+    <div class="reading-progress" aria-hidden="true"></div>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="site-header" id="site-header">
+      <div class="header-inner">
+        <a class="brand" href="../index.html" aria-label="拾光集 首页">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+          <span class="brand-text">
+            <span class="brand-name">拾光集</span>
+            <span class="brand-sub">Shiguang Notes</span>
+          </span>
+        </a>
+
+        <nav class="nav-desktop" aria-label="主导航">
+          <a class="nav-link" href="../index.html">首页</a>
+          <a class="nav-link" href="../gallery/">画廊</a>
+          <a class="nav-link is-active" href="../columns/">专栏</a>
+          <a class="nav-link" href="../about/">关于我</a>
+        </nav>
+
+        <div class="header-actions">
+          <a class="icon-btn" href="https://github.com/huzhihen" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true">
+              <path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.75 2.7 1.25 3.35.95.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.12 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.35.78 1.05.78 2.12 0 1.53-.01 2.77-.01 3.15 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/>
+            </svg>
+          </a>
+          <a class="icon-btn" href="mailto:zhihenghu@nuaa.edu.cn" aria-label="邮箱联系">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2.5" />
+              <path d="m3.8 7.2 8.2 5.8 8.2-5.8" />
+            </svg>
+          </a>
+          <button class="theme-toggle" type="button" aria-label="切换深浅色主题">
+            <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+            </svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4.2" />
+              <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4" />
+            </svg>
+          </button>
+          <button class="menu-toggle" type="button" aria-label="打开菜单" aria-controls="mobile-menu" aria-expanded="false">
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="mobile-menu" id="mobile-menu" aria-hidden="true">
+      <nav class="mobile-nav" aria-label="移动端导航">
+        <a href="../index.html">首页 <span>Home</span></a>
+        <a href="../gallery/">画廊 <span>Gallery</span></a>
+        <a href="../columns/">专栏 <span>Writing</span></a>
+        <a href="../about/">关于我 <span>About</span></a>
+      </nav>
+      <div class="mobile-menu-foot">
+        <a href="mailto:zhihenghu@nuaa.edu.cn">zhihenghu@nuaa.edu.cn</a>
+        <div class="mobile-socials">
+          <a href="https://github.com/huzhihen" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="mailto:zhihenghu@nuaa.edu.cn">Email</a>
+        </div>
+      </div>
+    </div>
+
+    <main id="main" class="article-main">
+      <article>
+        <header class="article-hero">
+          <div class="article-hero-inner">
+            <div class="article-meta">
+              <span class="article-cat">设计</span>
+              <span class="meta-divider" aria-hidden="true"></span>
+              <time datetime="2026-11-28">2026 / 11 / 28</time>
+              <span class="meta-divider" aria-hidden="true"></span>
+              <span>6 min read</span>
+            </div>
+            <h1 class="article-title">给个人网站留一点呼吸感</h1>
+            <p class="article-lede">
+              谈留白、节奏与衬线字体，如何让一个页面从「能看」变成「想停留」。
+            </p>
+          </div>
+        </header>
+
+        <div class="article-cover">
+          <div class="article-cover-frame">
+            <img src="../assets/art-03.svg" alt="暖色抽象界面：网格上生长的圆形与半透明卡片" />
+          </div>
+        </div>
+
+        <div class="article-body">
+          <p>
+            做个人网站很容易陷入一种「填满」的冲动：导航要全、栏目要多、每一屏都要有内容。
+            结果页面像一份写得密密麻麻的简历，信息很全，却让人不想久留。
+            最近重做自己的站点，我给自己定了一个相反的目标——先学会留白。
+          </p>
+
+          <h2>留白不是空，是节奏</h2>
+          <p>
+            留白的作用不是把内容变少，而是给内容分组。标题和正文之间、图片和说明之间、
+            两个 section 之间，留出不同的距离，读者就能感受到「这里换了一件事」。
+            我的做法很简单：
+          </p>
+          <ul>
+            <li>同一组元素用紧凑间距，组与组之间至少放大一倍；</li>
+            <li>每个 section 上下留出足够的呼吸空间，让滚动本身成为一种停顿；</li>
+            <li>不要害怕一屏只放一句话。</li>
+          </ul>
+          <blockquote>好的留白让人感觉页面在「呼吸」，而不是在「喊话」。</blockquote>
+
+          <h2>字体决定气质</h2>
+          <p>
+            无衬线负责清晰，衬线负责情绪。中文站点里，思源宋体和思源黑体的组合几乎不会出错：
+            标题用宋体，正文用黑体，既有编辑感，又不牺牲可读性。
+            再配合一点字距和大小对比，页面的气质很快就出来了。
+          </p>
+          <p>
+            字号也可以大胆一点。用 <code>clamp()</code> 让标题随视口缩放，
+            在手机上保持收敛，在桌面上允许它铺满画面。大字号本身就是一种态度，
+            它告诉读者：这句话值得你慢下来读。
+          </p>
+
+          <h2>动效要克制</h2>
+          <p>
+            动效不是装饰，而是提示。淡入告诉读者内容出现了，位移暗示层级关系，
+            悬停颜色变化说明元素可以点击。三种动效，基本就够用了。
+          </p>
+          <p>
+            更重要的是给动效留一条退路：用 <code>prefers-reduced-motion</code>
+            照顾好对运动敏感的人。克制不是少做，而是知道什么时候不做。
+          </p>
+
+          <h2>最后</h2>
+          <p>
+            个人网站最重要的不是「看起来像谁」，而是让读者在几分钟里感受到你是一个怎样的人。
+            留白、字体和动效，都是为这件事服务的。
+          </p>
+          <p>先让人愿意停留，再让人记住你。</p>
+        </div>
+
+        <footer class="article-end">
+          <div class="article-end-inner">
+            <a class="back-link" href="../columns/">
+              <span aria-hidden="true">←</span> 返回专栏
+            </a>
+            <a class="next-link" href="ai-observation.html">
+              <span>下一篇</span>
+              <strong>用 AI 做产品之前，先学会观察人 →</strong>
+            </a>
+          </div>
+        </footer>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="../index.html">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+            <span class="brand-text">
+              <span class="brand-name">拾光集</span>
+              <span class="brand-sub">Shiguang Notes</span>
+            </span>
+          </a>
+          <p>
+            这是我的个人数字名片与内容沉淀平台。在这里分享技术、设计、阅读、
+            音乐与摄影的探索，也记录那些不想被时间带走的小事。
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3>导航</h3>
+          <a href="../index.html">首页</a>
+          <a href="../gallery/">画廊</a>
+          <a href="../columns/">专栏</a>
+          <a href="../about/">关于我</a>
+        </div>
+
+        <div class="footer-col">
+          <h3>联系</h3>
+          <a href="mailto:zhihenghu@nuaa.edu.cn">Email</a>
+          <a href="https://github.com/huzhihen" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="../about/">合作与交流</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 拾光集 · Hu Zhiheng. 保留所有权利。</span>
+        <span class="footer-note">Designed &amp; built with curiosity.</span>
+        <a class="to-top" href="#main">回到顶部 <span aria-hidden="true">↑</span></a>
+      </div>
+    </footer>
+
+    <script src="../js/main.js" defer></script>
+  </body>
+</html>
