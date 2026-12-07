@@ -38,8 +38,9 @@
 - 站点名称与 logo：`homecraft/homecraft.json`
 - `homecraft/engine/`、`homecraft/vendor/` 是运行时文件，一般不要修改
 
-仓库只保留运行所需文件；上游的 `docs/`、`examples/`、开发脚本等未纳入，
-本地开发请参考 Homecraft 仓库。
+`homecraft/` 下保留了上游 Homecraft 的完整内容（含 `docs/`、`examples/`、
+`tools/` 和 `plugin/`），方便本地查阅和二次开发；`homecraft/examples/terry-home/`
+是当前世界的上游样板间，仅作参考，站点实际使用的是根级文件。
 
 ## 本地预览
 
