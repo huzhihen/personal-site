@@ -2,6 +2,7 @@
 import Header from '../components/Header.astro'
 import MobileMenu from '../components/MobileMenu.astro'
 import Footer from '../components/Footer.astro'
+import PetWidget from '../components/PetWidget.astro'
 import { SITE, withBase } from '../lib/site.js'
 
 const {
@@ -63,6 +64,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href
     </main>
 
     <Footer />
+
+    <PetWidget />
 
     <script is:inline src={withBase('/js/main.js')} defer></script>
   </body>

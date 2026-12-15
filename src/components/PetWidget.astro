@@ -1,0 +1,82 @@
+---
+// 一二和布布桌宠（悬浮挂件）。动画源码来自 YIERBUBU 前端（MIT License，见 src/pet/LICENSE）。
+// 只显示宠物本体：拖动移动、拖到屏幕边缘收起成贴边小熊、右键打开功能菜单。
+---
+
+<div class="pet-widget" id="pet-widget">
+  <header class="pet-hidden-controls" hidden>
+    <fieldset id="characters">
+      <legend>选择角色</legend>
+      <label><input type="radio" name="character" value="一二" checked />一二</label>
+      <label><input type="radio" name="character" value="布布" />布布</label>
+    </fieldset>
+    <input id="pet-key-projection" type="checkbox" />
+    <select id="pet-keyboard-layout" aria-label="键盘布局">
+      <option value="87" selected>87 键</option>
+      <option value="98">98 键</option>
+      <option value="104">104 键</option>
+      <option value="108">108 键</option>
+    </select>
+  </header>
+
+  <div class="scene-stage">
+    <canvas id="bear-scene" width="600" height="500" role="img" aria-label="一二坐在键盘和鼠标前">
+      一二和布布的动画需要浏览器支持 Canvas。
+    </canvas>
+    <div id="key-projections" aria-hidden="true"></div>
+    <button id="rest-reminder-acknowledge" type="button" hidden>
+      <span class="visually-hidden">点我伸懒腰</span>
+    </button>
+  </div>
+
+  <button
+    class="pet-fab"
+    type="button"
+    aria-label="展开一二和布布桌宠"
+    aria-expanded="false"
+    aria-controls="pet-widget"
+  >
+    <svg viewBox="0 0 36 36" aria-hidden="true">
+      <circle cx="9.5" cy="10" r="5.4" fill="#fffefd" stroke="#48241c" stroke-width="2.2" />
+      <circle cx="26.5" cy="10" r="5.4" fill="#fffefd" stroke="#48241c" stroke-width="2.2" />
+      <ellipse cx="18" cy="20.5" rx="12.2" ry="10.8" fill="#fffefd" stroke="#48241c" stroke-width="2.2" />
+      <circle cx="13" cy="19.4" r="1.45" fill="#48241c" />
+      <circle cx="23" cy="19.4" r="1.45" fill="#48241c" />
+      <ellipse cx="9.8" cy="23.2" rx="2.4" ry="1.5" fill="#ffc2bb" />
+      <ellipse cx="26.2" cy="23.2" rx="2.4" ry="1.5" fill="#ffc2bb" />
+      <ellipse cx="18" cy="22.2" rx="1.5" ry="1.05" fill="#48241c" />
+      <path d="M15.4 25.2c1.1 1.2 4.1 1.2 5.2 0" fill="none" stroke="#48241c" stroke-width="1.5" stroke-linecap="round" />
+    </svg>
+  </button>
+
+  <div class="pet-menu" id="pet-menu" role="menu" aria-label="桌宠菜单" hidden>
+    <p class="pet-menu-label">角色</p>
+    <button type="button" role="menuitemradio" class="pet-menu-item" data-action="character" data-value="一二" aria-checked="true">一二</button>
+    <button type="button" role="menuitemradio" class="pet-menu-item" data-action="character" data-value="布布" aria-checked="false">布布</button>
+    <hr />
+    <button type="button" role="menuitemcheckbox" class="pet-menu-item" data-action="projection" aria-checked="false">按键投影</button>
+    <p class="pet-menu-label">键盘布局</p>
+    <div class="pet-menu-row" role="group" aria-label="键盘布局">
+      <button type="button" role="menuitemradio" class="pet-menu-chip" data-action="layout" data-value="87" aria-checked="true">87</button>
+      <button type="button" role="menuitemradio" class="pet-menu-chip" data-action="layout" data-value="98" aria-checked="false">98</button>
+      <button type="button" role="menuitemradio" class="pet-menu-chip" data-action="layout" data-value="104" aria-checked="false">104</button>
+      <button type="button" role="menuitemradio" class="pet-menu-chip" data-action="layout" data-value="108" aria-checked="false">108</button>
+    </div>
+    <div data-menu-interactions>
+      <hr />
+      <p class="pet-menu-label">互动</p>
+      <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="cheekRub">揉脸</button>
+      <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="stretch">伸懒腰</button>
+      <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="whistle">吹口哨</button>
+      <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="makeup" data-exclusive-interact>补妆</button>
+    </div>
+    <hr />
+    <button type="button" role="menuitem" class="pet-menu-item" data-action="dock">收起到边缘</button>
+  </div>
+
+  <p id="press-status" class="visually-hidden" role="status"></p>
+</div>
+
+<script>
+  import '../pet/main'
+</script>

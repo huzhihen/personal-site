@@ -15,9 +15,10 @@
 .
 ├── src/
 │   ├── pages/              # 路由：首页、画廊、专栏、关于、文章详情、RSS
-│   ├── components/         # 页头、页脚、文章卡片、作品卡片
+│   ├── components/         # 页头、页脚、文章卡片、作品卡片、桌宠挂件
 │   ├── layouts/            # 页面骨架
 │   ├── lib/                # 站点常量与 Markdown 读取
+│   ├── pet/                # 悬浮桌宠「一二和布布」的动画源码与样式
 │   └── content/
 │       ├── articles/       # 文章（Markdown）
 │       └── works/          # 作品（Markdown frontmatter）
@@ -127,6 +128,29 @@ alt: 作品描述
 `plugin/`），方便本地查阅和二次开发；`examples/terry-home/` 是当前世界的上游
 样板间，仅作参考，站点实际使用的是目录根部的入口文件。
 
+## 悬浮桌宠（一二和布布）
+
+每个页面都有一只常驻的「一二和布布」桌宠，来自
+[YIERBUBU](https://github.com/RedIce007/YIERBUBU) 的 Canvas 2D 前端（MIT License，
+见 `src/pet/LICENSE`），已适配为网页挂件：
+
+- 挂载位置：`src/components/PetWidget.astro`，在 `src/layouts/Base.astro` 中引入，
+  因此所有页面都会出现
+- 动画与交互源码：`src/pet/`（从 YIERBUBU `src/` 复制并按依赖裁剪，入口为 `main.ts`）；
+  网页挂件的拖动、贴边收发与右键菜单逻辑在 `src/pet/widget.ts`
+- 挂件样式：`src/pet/pet.css`（全部限定在 `.pet-widget` 下，避免影响全站样式）
+- 页面里只显示宠物本体（无边框、无说明文字）：拖动身体或键盘可移动位置；拖到屏幕
+  边缘松手会收成贴边的小熊圆钮，按住圆钮往里拖（或直接点按）即可拖回来；收起时
+  暂停动效与键鼠响应
+- 交互：敲键盘、移动鼠标、点按画布键帽时桌宠会同步反应；按住头顶可揉头，按住
+  左脸颊可捏脸
+- 右键点击宠物（或贴边小熊）打开菜单：切换「一二 / 布布」、开关「按键投影」、
+  选择 87/98/104/108 键布局、点播互动动作（揉脸、伸懒腰、吹口哨、补妆 / 抠鼻屎），
+  以及「收起到边缘 / 展开桌宠」
+- 角色、投影、布局、当前位置和贴边状态保存在浏览器 `localStorage` 的 `shiguang-pet`
+  键中，跨页面/刷新后保持
+- 与桌面版的差异：网页里不会拦截浏览器默认按键行为，避免影响页面滚动和输入
+
 ## 部署
 
 构建产物是 `dist/`，其中已经包含 `homecraft/`、CSS、JS 和图片。
@@ -150,10 +174,13 @@ alt: 作品描述
 - 首页文案、统计数字：`src/pages/index.astro`
 - 关于页：`src/pages/about/index.astro`
 - 页头、页脚：`src/components/Header.astro`、`Footer.astro`
+- 桌宠挂件：`src/components/PetWidget.astro`、`src/pet/pet.css`
 - 个人信息（邮箱、GitHub）：`src/lib/site.js`
 
 ## 许可与致谢
 
+- 悬浮桌宠基于 [YIERBUBU](https://github.com/RedIce007/YIERBUBU)，MIT License，
+  见 `src/pet/LICENSE`
 - 3D 世界基于 [Homecraft](https://github.com/terryHu7/homecraft)，MIT License，
   见 `public/homecraft/LICENSE`
 - 场景参考 Homecraft 的 `examples/terry-home`
