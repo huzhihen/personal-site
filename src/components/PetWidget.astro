@@ -32,20 +32,50 @@
   <button
     class="pet-fab"
     type="button"
-    aria-label="展开一二和布布桌宠"
+    aria-label="展开一二桌宠"
     aria-expanded="false"
     aria-controls="pet-widget"
+    data-character="一二"
   >
-    <svg viewBox="0 0 36 36" aria-hidden="true">
-      <circle cx="9.5" cy="10" r="5.4" fill="#fffefd" stroke="#48241c" stroke-width="2.2" />
-      <circle cx="26.5" cy="10" r="5.4" fill="#fffefd" stroke="#48241c" stroke-width="2.2" />
-      <ellipse cx="18" cy="20.5" rx="12.2" ry="10.8" fill="#fffefd" stroke="#48241c" stroke-width="2.2" />
-      <circle cx="13" cy="19.4" r="1.45" fill="#48241c" />
-      <circle cx="23" cy="19.4" r="1.45" fill="#48241c" />
-      <ellipse cx="9.8" cy="23.2" rx="2.4" ry="1.5" fill="#ffc2bb" />
-      <ellipse cx="26.2" cy="23.2" rx="2.4" ry="1.5" fill="#ffc2bb" />
-      <ellipse cx="18" cy="22.2" rx="1.5" ry="1.05" fill="#48241c" />
-      <path d="M15.4 25.2c1.1 1.2 4.1 1.2 5.2 0" fill="none" stroke="#48241c" stroke-width="1.5" stroke-linecap="round" />
+    <svg class="pet-fab-icon" data-head="一二" viewBox="0 0 36 36" aria-hidden="true">
+      <defs>
+        <clipPath id="pet-face-clip-yier">
+          <path d="M18 9.2C25.4 9.2 30.5 12.6 30.5 18.6C30.5 23.8 30.2 26.5 28.5 28.1C26.8 29.6 22.8 29.7 18 29.7C13.2 29.7 9.2 29.6 7.5 28.1C5.8 26.5 5.5 23.8 5.5 18.6C5.5 12.6 10.6 9.2 18 9.2Z" />
+        </clipPath>
+      </defs>
+      <circle cx="9.1" cy="11.2" r="2.9" fill="#48241c" />
+      <circle cx="26.9" cy="11.2" r="2.9" fill="#48241c" />
+      <path d="M18 9.2C25.4 9.2 30.5 12.6 30.5 18.6C30.5 23.8 30.2 26.5 28.5 28.1C26.8 29.6 22.8 29.7 18 29.7C13.2 29.7 9.2 29.6 7.5 28.1C5.8 26.5 5.5 23.8 5.5 18.6C5.5 12.6 10.6 9.2 18 9.2Z" fill="#fffefd" />
+      <g clip-path="url(#pet-face-clip-yier)">
+        <ellipse cx="9.4" cy="25.2" rx="2.4" ry="2.2" fill="#ffc2bb" />
+        <ellipse cx="26.6" cy="25.2" rx="2.4" ry="2.2" fill="#ffc2bb" />
+      </g>
+      <path d="M18 9.2C25.4 9.2 30.5 12.6 30.5 18.6C30.5 23.8 30.2 26.5 28.5 28.1C26.8 29.6 22.8 29.7 18 29.7C13.2 29.7 9.2 29.6 7.5 28.1C5.8 26.5 5.5 23.8 5.5 18.6C5.5 12.6 10.6 9.2 18 9.2Z" fill="none" stroke="#48241c" stroke-width="1.9" stroke-linejoin="round" />
+      <circle cx="13.4" cy="23" r="1.35" fill="#48241c" />
+      <circle cx="22.6" cy="23" r="1.35" fill="#48241c" />
+      <path d="M16.4 23.95C16.5 24.7 16.8 25.1 17.2 25.1C17.65 25.1 17.9 24.8 18 24.35C18.1 24.8 18.35 25.1 18.8 25.1C19.2 25.1 19.5 24.7 19.6 23.95" fill="none" stroke="#48241c" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <svg class="pet-fab-icon" data-head="布布" viewBox="0 0 36 36" aria-hidden="true">
+      <defs>
+        <clipPath id="pet-face-clip-bubu">
+          <path d="M18 9.2C25.4 9.2 30.5 12.6 30.5 18.6C30.5 23.8 30.2 26.5 28.5 28.1C26.8 29.6 22.8 29.7 18 29.7C13.2 29.7 9.2 29.6 7.5 28.1C5.8 26.5 5.5 23.8 5.5 18.6C5.5 12.6 10.6 9.2 18 9.2Z" />
+        </clipPath>
+      </defs>
+      <circle cx="9.1" cy="11.2" r="3" fill="#48241c" />
+      <circle cx="9.1" cy="11.2" r="2.35" fill="#e4ad92" />
+      <circle cx="9.1" cy="11.2" r="1.45" fill="#48241c" />
+      <circle cx="26.9" cy="11.2" r="3" fill="#48241c" />
+      <circle cx="26.9" cy="11.2" r="2.35" fill="#e4ad92" />
+      <circle cx="26.9" cy="11.2" r="1.45" fill="#48241c" />
+      <path d="M18 9.2C25.4 9.2 30.5 12.6 30.5 18.6C30.5 23.8 30.2 26.5 28.5 28.1C26.8 29.6 22.8 29.7 18 29.7C13.2 29.7 9.2 29.6 7.5 28.1C5.8 26.5 5.5 23.8 5.5 18.6C5.5 12.6 10.6 9.2 18 9.2Z" fill="#e4ad92" />
+      <g clip-path="url(#pet-face-clip-bubu)">
+        <ellipse cx="9.4" cy="25.2" rx="2.5" ry="2.3" fill="#feca8c" />
+        <ellipse cx="26.6" cy="25.2" rx="2.5" ry="2.3" fill="#feca8c" />
+      </g>
+      <path d="M18 9.2C25.4 9.2 30.5 12.6 30.5 18.6C30.5 23.8 30.2 26.5 28.5 28.1C26.8 29.6 22.8 29.7 18 29.7C13.2 29.7 9.2 29.6 7.5 28.1C5.8 26.5 5.5 23.8 5.5 18.6C5.5 12.6 10.6 9.2 18 9.2Z" fill="none" stroke="#48241c" stroke-width="1.9" stroke-linejoin="round" />
+      <circle cx="13.4" cy="23" r="1.4" fill="#48241c" />
+      <circle cx="22.6" cy="23" r="1.4" fill="#48241c" />
+      <path d="M16.4 23.95C16.5 24.7 16.8 25.1 17.2 25.1C17.65 25.1 17.9 24.8 18 24.35C18.1 24.8 18.35 25.1 18.8 25.1C19.2 25.1 19.5 24.7 19.6 23.95" fill="none" stroke="#48241c" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   </button>
 

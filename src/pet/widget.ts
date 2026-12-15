@@ -31,7 +31,7 @@ interface FabDragState {
 const STORAGE_KEY = 'shiguang-pet';
 const FAB_SIZE = 54;
 // 贴边收起时小熊圆钮露在视口内的宽度（其余藏到屏幕外）。
-const FAB_VISIBLE = 40;
+const FAB_VISIBLE = 42;
 const DOCK_THRESHOLD = 28;
 const EDGE_PADDING = 8;
 const DRAG_START_DISTANCE = 5;
@@ -385,6 +385,10 @@ function renderMenu(): void {
   const character = characters.querySelector<HTMLInputElement>('input[name="character"]:checked')?.value === '布布'
     ? '布布'
     : '一二';
+  if (fab) {
+    fab.dataset.character = character;
+    fab.setAttribute('aria-label', `展开${character}桌宠`);
+  }
   for (const button of menu.querySelectorAll<HTMLButtonElement>('button[data-action="character"]')) {
     button.setAttribute('aria-checked', String(button.dataset.value === character));
   }

@@ -138,10 +138,15 @@ html[data-theme="dark"] .pet-widget #bear-scene {
   outline-offset: 2px;
 }
 
-.pet-widget .pet-fab svg {
+.pet-widget .pet-fab-icon {
+  display: none;
+  width: 36px;
+  height: 36px;
+}
+
+.pet-widget .pet-fab[data-character="一二"] .pet-fab-icon[data-head="一二"],
+.pet-widget .pet-fab[data-character="布布"] .pet-fab-icon[data-head="布布"] {
   display: block;
-  width: 34px;
-  height: 34px;
 }
 
 .pet-widget.is-docked[data-dock="left"] .pet-fab:hover {
