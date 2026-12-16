@@ -24,6 +24,7 @@
       一二和布布的动画需要浏览器支持 Canvas。
     </canvas>
     <div id="key-projections" aria-hidden="true"></div>
+    <div class="pet-bubble" id="pet-bubble" aria-hidden="true" hidden></div>
     <button id="rest-reminder-acknowledge" type="button" hidden>
       <span class="visually-hidden">点我伸懒腰</span>
     </button>
@@ -95,10 +96,25 @@
     <div data-menu-interactions>
       <hr />
       <p class="pet-menu-label">互动</p>
-      <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="cheekRub">揉脸</button>
-      <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="stretch">伸懒腰</button>
-      <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="whistle">吹口哨</button>
-      <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="makeup" data-exclusive-interact>补妆</button>
+      <div class="pet-menu-grid">
+        <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="cheekRub">揉脸</button>
+        <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="stretch">伸懒腰</button>
+        <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="whistle">吹口哨</button>
+        <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="makeup" data-exclusive-interact>补妆</button>
+      </div>
+      <p class="pet-menu-label">投喂</p>
+      <div class="pet-menu-grid">
+        <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="tea">喝茶</button>
+        <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="boba">奶茶</button>
+        <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="noodle">泡面</button>
+        <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="drumstick">鸡腿</button>
+      </div>
+      <p class="pet-menu-label">放松</p>
+      <div class="pet-menu-grid">
+        <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="fishing">摸鱼</button>
+        <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="phone">玩手机</button>
+        <button type="button" role="menuitem" class="pet-menu-item" data-action="interact" data-value="sleep">打盹</button>
+      </div>
     </div>
     <hr />
     <button type="button" role="menuitem" class="pet-menu-item" data-action="dock">收起到边缘</button>

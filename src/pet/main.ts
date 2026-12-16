@@ -1,5 +1,6 @@
 import './pet.css';
 import { beginPetDrag } from './widget';
+import { actionBubbleLines, sceneBubbleLines, type BubbleScene } from './bubbles';
 import { idleInterval, MotionCadence } from './renderCadence';
 import {
   defaultKeyboardLayout, isKeyboardLayout, isMainTypingKey, keyAtPoint, keyForCode, keyPoint, keyPosition,
@@ -169,9 +170,22 @@ const shortIdleActions = {
 };
 type ShortIdleKind = keyof typeof shortIdleActions;
 const shortIdleKinds = Object.keys(shortIdleActions) as ShortIdleKind[];
+const manualLongDurationMs: Record<'fishing' | 'phone' | 'sleep', number> = {
+  fishing: 9_000,
+  phone: 8_500,
+  sleep: 9_000,
+};
+
+function manualLongLimit(kind: IdleKind): number {
+  return kind === 'fishing' || kind === 'phone' || kind === 'sleep' ? manualLongDurationMs[kind] : Infinity;
+}
 
 function isShortIdle(kind: string): kind is ShortIdleKind {
   return Object.prototype.hasOwnProperty.call(shortIdleActions, kind);
+}
+
+function isInteractionKind(kind: string): kind is ShortIdleKind | 'fishing' | 'phone' | 'sleep' {
+  return isShortIdle(kind) || kind === 'fishing' || kind === 'phone' || kind === 'sleep';
 }
 
 function pickShortIdle(character: Character): ShortIdleKind {
@@ -287,6 +301,7 @@ async function startBearScene(
   const header = characters.closest('header')!;
   const stage = canvas.closest<HTMLDivElement>('.scene-stage')!;
   const widget = canvas.closest<HTMLElement>('.pet-widget');
+  const bubbleEl = widget?.querySelector<HTMLDivElement>('#pet-bubble') ?? null;
   const embeddedCollapsed = (): boolean => widget?.classList.contains('is-collapsed') ?? false;
   const projectionControl = document.querySelector<HTMLInputElement>('#pet-key-projection')!;
   const layoutControl = document.querySelector<HTMLSelectElement>('#pet-keyboard-layout');
@@ -439,8 +454,15 @@ async function startBearScene(
     characters.addEventListener('change', () => selectCharacter(syncCharacter()));
     window.addEventListener('pet-widget-interact', (event) => {
       const kind = (event as CustomEvent<unknown>).detail;
-      if (typeof kind === 'string' && isShortIdle(kind)) triggerInteraction(kind);
+      if (typeof kind === 'string') triggerInteraction(kind);
     });
+    window.addEventListener('pet-widget-tap', handleWidgetTap);
+    window.addEventListener('pet-widget-dragstart', handleWidgetDragStart);
+    window.addEventListener('pet-widget-dragend', (event) => {
+      const detail = (event as CustomEvent<{ docked?: boolean } | undefined>).detail;
+      handleWidgetDragEnd(Boolean(detail?.docked));
+    });
+    window.addEventListener('pet-widget-expand', handleWidgetExpand);
     if (widget) {
       // The widget docks into the screen edge as a launcher; pause input and animation while hidden.
       let wasCollapsed = embeddedCollapsed();
@@ -449,6 +471,7 @@ async function startBearScene(
         if (collapsed === wasCollapsed) return;
         wasCollapsed = collapsed;
         inputEnabled = !collapsed;
+        if (collapsed) hideBubble();
         resetInput(true, true);
         clearKeyProjections();
         clearMouseClickEffects();
@@ -503,6 +526,7 @@ async function startBearScene(
   let typingIdleTimer: number | undefined;
   const typingOffset = { x: 0, y: 0 };
   const typingGaze = { x: 0, y: 0 };
+  const pointerGazeTarget = { x: 0, y: 0 };
   let typingReady = 0;
   let mouseSwing = 0;
   let frameId: number | null = null;
@@ -526,6 +550,143 @@ async function startBearScene(
   let restReminder: RestReminder | null = null;
   let restDueAt = Infinity;
   let restTimer: number | undefined;
+  let lastBodyTapAt = 0;
+  let bubbleHideTimer: number | undefined;
+  let bubbleRemoveTimer: number | undefined;
+  let pokeTimer: number | undefined;
+  const lastBubbleLine = new Map<string, string>();
+
+  function pickBubbleText(poolKey: string, lines: string[]): string {
+    if (lines.length === 0) return '';
+    if (lines.length === 1) return lines[0];
+    let index = Math.floor(Math.random() * lines.length);
+    if (lines[index] === lastBubbleLine.get(poolKey)) index = (index + 1) % lines.length;
+    const line = lines[index];
+    lastBubbleLine.set(poolKey, line);
+    return line;
+  }
+
+  function showBubble(text: string, durationMs?: number): void {
+    if (!bubbleEl || !text || isHidden()) return;
+    window.clearTimeout(bubbleHideTimer);
+    window.clearTimeout(bubbleRemoveTimer);
+    bubbleEl.dataset.character = character;
+    const box = widget?.getBoundingClientRect();
+    bubbleEl.classList.toggle('is-below', Boolean(box && box.top < 64));
+    bubbleEl.textContent = text;
+    bubbleEl.hidden = false;
+    bubbleEl.classList.remove('is-visible');
+    void bubbleEl.offsetWidth;
+    bubbleEl.classList.add('is-visible');
+    const visibleMs = durationMs ?? Math.min(2600, Math.max(1600, 1000 + text.length * 55));
+    bubbleHideTimer = window.setTimeout(() => {
+      bubbleHideTimer = undefined;
+      bubbleEl.classList.remove('is-visible');
+      bubbleRemoveTimer = window.setTimeout(() => {
+        bubbleRemoveTimer = undefined;
+        bubbleEl.hidden = true;
+      }, reducedMotion.matches ? 120 : 220);
+    }, visibleMs);
+  }
+
+  function hideBubble(): void {
+    window.clearTimeout(bubbleHideTimer);
+    window.clearTimeout(bubbleRemoveTimer);
+    bubbleHideTimer = undefined;
+    bubbleRemoveTimer = undefined;
+    if (bubbleEl) {
+      bubbleEl.classList.remove('is-visible');
+      bubbleEl.hidden = true;
+      bubbleEl.textContent = '';
+    }
+    lastBodyTapAt = 0;
+  }
+
+  function sceneBubble(scene: BubbleScene, durationMs?: number): void {
+    const lines = sceneBubbleLines[scene][character];
+    if (!lines?.length) return;
+    showBubble(pickBubbleText(`${scene}:${character}`, lines), durationMs);
+  }
+
+  function actionBubble(kind: IdleKind): void {
+    const lines = actionBubbleLines[kind];
+    if (!lines?.length) return;
+    showBubble(pickBubbleText(`action:${kind}`, lines), 1900);
+  }
+
+  function playPoke(double: boolean): void {
+    if (!widget) return;
+    window.clearTimeout(pokeTimer);
+    widget.classList.remove('is-poked', 'is-double-poked');
+    void widget.offsetWidth;
+    widget.classList.add('is-poked');
+    if (double) widget.classList.add('is-double-poked');
+    pokeTimer = window.setTimeout(() => {
+      widget.classList.remove('is-poked', 'is-double-poked');
+      pokeTimer = undefined;
+    }, double ? 620 : 480);
+  }
+
+  function handleWidgetTap(): void {
+    if (exitStartedAt !== null || isHidden() || characterSwitch) return;
+    const now = performance.now();
+    const doubleTap = now - lastBodyTapAt <= 330;
+    lastBodyTapAt = doubleTap ? 0 : now;
+    endEntrance(now);
+    finishRestReminder(now);
+    wakeFromIdle(true);
+    stopCheekPinch(true);
+    stopHeadRub();
+    resetInput(true, true);
+    idleExit = null;
+    lastActivityAt = now;
+    updateSceneLabel();
+    playPoke(doubleTap);
+    sceneBubble(doubleTap ? 'doubleTap' : 'tap', doubleTap ? 2200 : undefined);
+    scheduleIdleTick(now);
+    scheduleMotion();
+  }
+
+  function handleWidgetDragStart(): void {
+    if (exitStartedAt !== null || isHidden()) return;
+    sceneBubble('dragStart', 1500);
+  }
+
+  function handleWidgetDragEnd(docked: boolean): void {
+    if (docked) {
+      hideBubble();
+      return;
+    }
+    if (exitStartedAt !== null || isHidden()) return;
+    sceneBubble('drop', 1700);
+  }
+
+  function handleWidgetExpand(): void {
+    if (exitStartedAt !== null || isHidden()) return;
+    sceneBubble('expand', 1700);
+  }
+
+  function updatePointerGaze(clientX: number, clientY: number): void {
+    const box = canvas.getBoundingClientRect();
+    if (box.width <= 0 || box.height <= 0) return;
+    const headX = box.left + box.width * 0.36;
+    const headY = box.top + box.height * 0.38;
+    const nx = Math.max(-1, Math.min(1, (clientX - headX) / Math.max(120, box.width * 0.85)));
+    const ny = Math.max(-1, Math.min(1, (clientY - headY) / Math.max(120, box.height * 0.85)));
+    const x = nx < 0 ? nx * 8 : nx * 17;
+    const y = ny * 4.5;
+    if (Math.abs(x - pointerGazeTarget.x) < 0.08 && Math.abs(y - pointerGazeTarget.y) < 0.08) return;
+    pointerGazeTarget.x = x;
+    pointerGazeTarget.y = y;
+    scheduleMotion();
+  }
+
+  function resetPointerGaze(): void {
+    if (pointerGazeTarget.x === 0 && pointerGazeTarget.y === 0) return;
+    pointerGazeTarget.x = 0;
+    pointerGazeTarget.y = 0;
+    scheduleMotion();
+  }
 
   function clearRestTimer(): void {
     window.clearTimeout(restTimer);
@@ -828,6 +989,12 @@ async function startBearScene(
     }
 
     const elapsed = now - activeIdle.startedAt;
+    const manualLimit = activeIdle.manual ? manualLongLimit(activeIdle.kind) : Infinity;
+    if (elapsed >= manualLimit) {
+      beginIdleExit(now);
+      scheduleMotion();
+      return;
+    }
     const enterMs = idleEnterDuration(activeIdle.kind);
     if (elapsed < enterMs) scheduleMotion();
     const wait = elapsed < enterMs
@@ -835,7 +1002,7 @@ async function startBearScene(
       : activeIdle.kind === 'fishing'
         ? fishingFrameMs - (elapsed - fishingCycleStartMs + fishingEntryOffsetMs) % fishingFrameMs
         : interval;
-    armIdleTimer(now, Math.min(wait, deepSleepRemaining));
+    armIdleTimer(now, Math.min(wait, deepSleepRemaining, manualLimit === Infinity ? Infinity : manualLimit - elapsed));
   }
 
   function render(): void {
@@ -1097,10 +1264,13 @@ async function startBearScene(
     return Boolean(activeIdle?.manual || (idleExit?.kind === 'desk' && idleExit.manual));
   }
 
-  function triggerInteraction(kind: ShortIdleKind): void {
+  function triggerInteraction(kind: string): void {
     if (exitStartedAt !== null || isHidden() || characterSwitch) return;
-    const action = shortIdleActions[kind];
-    if ('ready' in action && !action.ready(character)) return;
+    if (!isInteractionKind(kind)) return;
+    if (isShortIdle(kind)) {
+      const action = shortIdleActions[kind];
+      if ('ready' in action && !action.ready(character)) return;
+    }
     const now = performance.now();
     endEntrance(now);
     finishRestReminder(now);
@@ -1109,6 +1279,7 @@ async function startBearScene(
     idleExit = null;
     lastActivityAt = now;
     startIdle(kind, now, true);
+    actionBubble(kind);
     render();
     scheduleIdleTick(now);
     scheduleMotion();
@@ -1136,6 +1307,7 @@ async function startBearScene(
 
   function selectCharacter(next: Character): void {
     if (selectedCharacter === next) return;
+    hideBubble();
     endEntrance();
     finishRestReminder(performance.now());
     wakeFromIdle(true);
@@ -1246,14 +1418,17 @@ async function startBearScene(
     const goalX = homeShift * Math.min(1, typingReady * 2);
     const goalY = typingReady * 4.5;
     const gazePoint = gazeKey && keyPoint(gazeKey, 0, devicesFacePet, keyboardLayout);
-    const lookX = gazePoint ? Math.max(-2, Math.min(20, (gazePoint.x - 170) / 15)) : 0;
-    const gazeBlend = immediate ? 1 : 1 - Math.exp(-12 * seconds);
+    const keyLookX = gazePoint ? Math.max(-2, Math.min(20, (gazePoint.x - 170) / 15)) : 0;
+    const useKeyGaze = Boolean(gazePoint) || typingReady > 0.1;
+    const lookX = useKeyGaze ? keyLookX : pointerGazeTarget.x;
+    const lookY = useKeyGaze ? 2 * typingReady : pointerGazeTarget.y;
+    const gazeBlend = immediate ? 1 : 1 - Math.exp(-(useKeyGaze ? 12 : 9) * seconds);
     typingGaze.x = approach(typingGaze.x, lookX, gazeBlend, 0.04);
-    typingGaze.y = 2 * typingReady;
+    typingGaze.y = approach(typingGaze.y, lookY, gazeBlend, 0.04);
     const typingBlend = immediate ? 1 : 1 - Math.exp(-(motions.size ? 16 : 8) * seconds);
     typingOffset.x = approach(typingOffset.x, goalX, typingBlend, 0.05);
     typingOffset.y = approach(typingOffset.y, goalY, typingBlend, 0.05);
-    return typingOffset.x !== goalX || typingOffset.y !== goalY || typingGaze.x !== lookX;
+    return typingOffset.x !== goalX || typingOffset.y !== goalY || typingGaze.x !== lookX || typingGaze.y !== lookY;
   }
 
   function updatePaws(seconds: number, immediate: boolean): boolean {
@@ -1673,6 +1848,7 @@ async function startBearScene(
       canvas.classList.toggle('head-rub-hover', isOnHead(hovered) || isOnCheek(hovered));
     }
     if (nativeMouse) return;
+    if (!petWindow) updatePointerGaze(event.clientX, event.clientY);
     const next = { x: event.clientX, y: event.clientY };
     if (pointer && next.x === pointer.x && next.y === pointer.y) return;
     moveMouse(pointer ? next.x - pointer.x : 0, pointer ? next.y - pointer.y : 0);
@@ -1682,6 +1858,7 @@ async function startBearScene(
   document.documentElement.addEventListener('pointerleave', (event) => {
     if (event.pointerType !== 'mouse') return;
     recordActivity();
+    resetPointerGaze();
     if (nativeMouse || !pointer) return;
     resetPointer();
     scheduleMotion();
@@ -1805,6 +1982,7 @@ async function startBearScene(
         canvas.classList.add('head-rubbing');
         status.textContent = `正在捏${character}的脸`;
         updateSceneLabel();
+        sceneBubble('cheekPinch', 1600);
         scheduleMotion();
       } else if (event.isPrimary && event.pointerType === 'mouse' && isOnHead(point)) {
         cadence.input();
@@ -1816,6 +1994,7 @@ async function startBearScene(
         canvas.classList.remove('head-rub-hover');
         canvas.classList.add('head-rubbing');
         status.textContent = `正在揉${character}的头`;
+        sceneBubble('headRub', 1600);
         scheduleMotion();
       } else if (event.isPrimary) {
         resetMouseButtons();
@@ -1892,6 +2071,8 @@ async function startBearScene(
     }
     canvas.classList.remove('head-rub-hover');
     if (!nativeMouse || resetNativeMouse) {
+      pointerGazeTarget.x = 0;
+      pointerGazeTarget.y = 0;
       resetPointer();
       resetMouseButtons(true);
     }
@@ -1983,7 +2164,7 @@ async function startBearScene(
       }
     });
     void petWindow.listen<string>('pet-interact', ({ payload }) => {
-      if (isShortIdle(payload)) triggerInteraction(payload);
+      triggerInteraction(payload);
     });
     void petWindow.listen('pet-exit', () => {
       if (exitStartedAt !== null) return;
@@ -2009,6 +2190,7 @@ async function startBearScene(
     hiddenLayerTimer = undefined;
     if (isHidden()) {
       cancelMotion();
+      hideBubble();
       if (restReminder) {
         const now = performance.now();
         beginIdleExit(now);

@@ -18,6 +18,8 @@ interface DragState {
   height: number;
   startX: number;
   startY: number;
+  lastX: number;
+  lastY: number;
   moved: boolean;
   fromFab: boolean;
 }
@@ -51,9 +53,26 @@ const ready = Boolean(widget && canvas && characters && projectionControl && lay
 let prefs: PetPrefs = loadPrefs();
 let drag: DragState | null = null;
 let fabDrag: FabDragState | null = null;
+let landingTimer: number | undefined;
 let suppressFabClickUntil = 0;
 let menuOpen = false;
 let menuOpener: HTMLElement | null = null;
+
+function emitWidgetEvent(name: string, detail?: unknown): void {
+  window.dispatchEvent(new CustomEvent(name, { detail }));
+}
+
+function playLanding(): void {
+  if (!widget) return;
+  window.clearTimeout(landingTimer);
+  widget.classList.remove('is-landing');
+  void widget.offsetWidth;
+  widget.classList.add('is-landing');
+  landingTimer = window.setTimeout(() => {
+    widget?.classList.remove('is-landing');
+    landingTimer = undefined;
+  }, 380);
+}
 
 function loadPrefs(): PetPrefs {
   try {
@@ -190,6 +209,7 @@ function expandFromDock(): void {
   savePrefs();
   renderMenu();
   canvas?.focus({ preventScroll: true });
+  emitWidgetEvent('pet-widget-expand');
 }
 
 function dockToNearestEdge(): void {
@@ -221,6 +241,7 @@ function finishDrag(cancelled = false): void {
   const state = drag;
   drag = null;
   widget.classList.remove('is-dragging');
+  widget.style.removeProperty('--pet-tilt');
   try {
     if (canvas.hasPointerCapture(state.pointerId)) canvas.releasePointerCapture(state.pointerId);
   } catch {
@@ -229,6 +250,7 @@ function finishDrag(cancelled = false): void {
   detachWindowDragListeners();
   const rect = widget.getBoundingClientRect();
   const { w: vw, h: vh } = viewport();
+  let docked = false;
   if (!cancelled && state.moved && !state.fromFab) {
     const distances: Array<[DockSide, number]> = [
       ['left', rect.left],
@@ -243,14 +265,24 @@ function finishDrag(cancelled = false): void {
         ? rect.top + rect.height / 2
         : rect.left + rect.width / 2;
       dockTo(side, centerAlong);
-      return;
+      docked = true;
     }
   }
-  prefs.dock = null;
-  delete prefs.dockAxis;
-  prefs.x = Math.round(rect.left);
-  prefs.y = Math.round(rect.top);
-  savePrefs();
+  if (!docked) {
+    prefs.dock = null;
+    delete prefs.dockAxis;
+    prefs.x = Math.round(rect.left);
+    prefs.y = Math.round(rect.top);
+    savePrefs();
+  }
+  if (!cancelled) {
+    if (!state.moved && !state.fromFab) {
+      emitWidgetEvent('pet-widget-tap');
+    } else if (state.moved) {
+      if (!docked) playLanding();
+      emitWidgetEvent('pet-widget-dragend', { docked });
+    }
+  }
 }
 
 function startDragFromFab(event: PointerEvent): void {
@@ -278,10 +310,13 @@ function startDragFromFab(event: PointerEvent): void {
     height,
     startX: event.clientX,
     startY: event.clientY,
+    lastX: event.clientX,
+    lastY: event.clientY,
     moved: true,
     fromFab: true,
   };
   widget.classList.add('is-dragging');
+  emitWidgetEvent('pet-widget-dragstart');
   try {
     canvas.setPointerCapture(event.pointerId);
   } catch {
@@ -295,6 +330,15 @@ function onWindowPointerMove(event: PointerEvent): void {
       if (Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < DRAG_START_DISTANCE) return;
       drag.moved = true;
       widget?.classList.add('is-dragging');
+      emitWidgetEvent('pet-widget-dragstart');
+    }
+    const dx = event.clientX - drag.lastX;
+    const dy = event.clientY - drag.lastY;
+    drag.lastX = event.clientX;
+    drag.lastY = event.clientY;
+    if (widget && (dx !== 0 || dy !== 0)) {
+      const tilt = clamp(-dx * 1.3 - dy * 0.5, -9, 9);
+      widget.style.setProperty('--pet-tilt', `${tilt.toFixed(1)}deg`);
     }
     const { w: vw, h: vh } = viewport();
     const left = clamp(event.clientX - drag.offsetX, 0, Math.max(0, vw - drag.width));
@@ -360,6 +404,8 @@ export function beginPetDrag(event?: PointerEvent): void {
     height: rect.height,
     startX: event.clientX,
     startY: event.clientY,
+    lastX: event.clientX,
+    lastY: event.clientY,
     moved: false,
     fromFab: false,
   };
