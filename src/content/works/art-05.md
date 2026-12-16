@@ -1,8 +1,8 @@
 ---
-title: 旧城的光
-category: 影像记录
-year: "2024"
+title: 异国风光
+category: 音乐无国度
+year: "2026"
 order: 5
-image: /assets/art-05.svg
-alt: 影像记录作品：旧城拱门中透进的暖光
+image: /assets/art-05.mp4
+alt: 夜晚沙滩上的聚会：人们围坐交谈、随音乐起舞
 ---

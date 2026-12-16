@@ -1,8 +1,8 @@
 ---
-title: 风经过的地方
-category: 摄影随笔
-year: "2025"
+title: 秋日景色
+category: 枝繁叶茂
+year: "2026"
 order: 4
-image: /assets/art-04.svg
-alt: 摄影随笔作品：风穿过原野留下的弧线与飞散的种子
+image: /assets/art-04.jpg
+alt: 秋日园林：橙绿相间的枝叶与芦苇掩映下，红枫、栈桥与青翠山峦相映成趣
 ---

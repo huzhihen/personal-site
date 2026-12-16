@@ -1,8 +1,8 @@
 ---
-title: 生长的界面
-category: 交互实验
-year: "2025"
+title: 水森林
+category: 镜中水月
+year: "2026"
 order: 3
-image: /assets/art-03.svg
-alt: 交互实验作品：网格之上生长的暖色界面与卡片
+image: /assets/art-03.jpg
+alt: 秋日湖畔的橙色水杉林：红橙相间的树木倒映在平静如镜的水面上，背景是蓝天白云与楼宇
 ---

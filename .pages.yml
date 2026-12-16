@@ -79,9 +79,14 @@ content:
         type: number
         required: true
       - name: image
-        label: 图片
-        type: image
+        label: 封面（图片或视频）
+        type: file
+        options:
+          categories: [image, video]
         required: true
+      - name: poster
+        label: 视频封面图（可选，仅视频）
+        type: image
       - name: alt
-        label: 图片描述
+        label: 媒体描述（图片 alt / 视频无障碍说明）
         type: string

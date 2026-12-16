@@ -3,6 +3,7 @@
 
   var root = document.documentElement
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  var suppressMediaClick = false
 
   /* ---------- Theme ---------- */
 
@@ -185,24 +186,42 @@
     var isDown = false
     var startX = 0
     var startScroll = 0
+    var trackDragged = false
 
     track.addEventListener('pointerdown', function (e) {
       if (e.pointerType !== 'mouse' || e.button !== 0) return
       isDown = true
       startX = e.clientX
       startScroll = track.scrollLeft
+      trackDragged = false
       track.classList.add('is-dragging')
-      track.setPointerCapture(e.pointerId)
     })
 
     track.addEventListener('pointermove', function (e) {
       if (!isDown) return
-      track.scrollLeft = startScroll - (e.clientX - startX)
+      var dx = e.clientX - startX
+      if (!trackDragged && Math.abs(dx) > 6) {
+        trackDragged = true
+        if (e.pointerId !== undefined && typeof track.setPointerCapture === 'function') {
+          try {
+            track.setPointerCapture(e.pointerId)
+          } catch (err) {
+            /* pointer no longer active */
+          }
+        }
+      }
+      track.scrollLeft = startScroll - dx
     })
 
     function endDrag(e) {
       if (!isDown) return
       isDown = false
+      if (trackDragged) {
+        suppressMediaClick = true
+        window.setTimeout(function () {
+          suppressMediaClick = false
+        }, 0)
+      }
       track.classList.remove('is-dragging')
       if (e.pointerId !== undefined && track.hasPointerCapture(e.pointerId)) {
         track.releasePointerCapture(e.pointerId)
@@ -292,6 +311,138 @@
     var ratio = max > 0 ? window.scrollY / max : 0
     readingBar.style.transform = 'scaleX(' + Math.min(1, Math.max(0, ratio)).toFixed(4) + ')'
   }
+
+  /* ---------- Work media lightbox ---------- */
+
+  var lightbox = null
+  var lightboxMediaBox = null
+  var lightboxTitle = null
+  var lightboxDesc = null
+  var lightboxOpener = null
+
+  function ensureLightbox() {
+    if (lightbox) return lightbox
+
+    var dialog = document.createElement('dialog')
+    dialog.className = 'lightbox'
+    dialog.setAttribute('aria-label', '作品放大预览')
+
+    var closeBtn = document.createElement('button')
+    closeBtn.className = 'lightbox-close'
+    closeBtn.type = 'button'
+    closeBtn.setAttribute('aria-label', '关闭预览')
+    closeBtn.innerHTML =
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>'
+
+    var panel = document.createElement('div')
+    panel.className = 'lightbox-panel'
+
+    var box = document.createElement('div')
+    box.className = 'lightbox-media'
+
+    var caption = document.createElement('div')
+    caption.className = 'lightbox-caption'
+    var title = document.createElement('span')
+    title.className = 'lightbox-title'
+    var desc = document.createElement('span')
+    desc.className = 'lightbox-desc'
+    caption.appendChild(title)
+    caption.appendChild(desc)
+
+    panel.appendChild(box)
+    panel.appendChild(caption)
+    dialog.appendChild(closeBtn)
+    dialog.appendChild(panel)
+    document.body.appendChild(dialog)
+
+    closeBtn.addEventListener('click', function () {
+      dialog.close()
+    })
+    dialog.addEventListener('click', function (event) {
+      if (event.target === dialog) dialog.close()
+    })
+    dialog.addEventListener('close', function () {
+      var video = box.querySelector('video')
+      if (video) {
+        video.pause()
+        video.removeAttribute('src')
+        video.load()
+      }
+      box.textContent = ''
+      document.body.classList.remove('no-scroll')
+      if (lightboxOpener && typeof lightboxOpener.focus === 'function') {
+        lightboxOpener.focus({ preventScroll: true })
+      }
+      lightboxOpener = null
+    })
+
+    lightbox = dialog
+    lightboxMediaBox = box
+    lightboxTitle = title
+    lightboxDesc = desc
+    return dialog
+  }
+
+  function openLightbox(trigger) {
+    var type = trigger.getAttribute('data-media-type')
+    var src = trigger.getAttribute('data-media-src')
+    if (!src) return
+    var dialog = ensureLightbox()
+    var box = lightboxMediaBox
+    box.textContent = ''
+
+    var title = trigger.getAttribute('data-media-title') || ''
+    var desc = trigger.getAttribute('data-media-alt') || ''
+    lightboxTitle.textContent = title
+    lightboxDesc.textContent = desc
+    lightboxTitle.hidden = !title
+    lightboxDesc.hidden = !desc
+
+    if (type === 'video') {
+      var video = document.createElement('video')
+      video.className = 'lightbox-video'
+      video.src = src
+      var poster = trigger.getAttribute('data-media-poster')
+      if (poster) video.poster = poster
+      video.controls = true
+      video.autoplay = true
+      video.playsInline = true
+      video.preload = 'auto'
+      video.muted = false
+      video.volume = 1
+      if (desc) video.setAttribute('aria-label', desc)
+      box.appendChild(video)
+      var playPromise = video.play()
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(function () {})
+      }
+    } else {
+      var img = document.createElement('img')
+      img.className = 'lightbox-img'
+      img.src = src
+      img.alt = desc
+      box.appendChild(img)
+    }
+
+    lightboxOpener = trigger
+    document.body.classList.add('no-scroll')
+    dialog.showModal()
+  }
+
+  document.addEventListener('click', function (event) {
+    if (suppressMediaClick) return
+    var trigger = event.target && event.target.closest ? event.target.closest('[data-work-media]') : null
+    if (!trigger) return
+    openLightbox(trigger)
+  })
+
+  document.addEventListener('keydown', function (event) {
+    if (event.key !== 'Enter' && event.key !== ' ') return
+    var trigger = event.target && event.target.closest ? event.target.closest('[data-work-media]') : null
+    if (!trigger) return
+    event.preventDefault()
+    openLightbox(trigger)
+  })
 
   /* ---------- Scroll listener ---------- */
 
