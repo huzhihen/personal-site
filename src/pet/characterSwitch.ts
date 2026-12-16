@@ -5,6 +5,7 @@ import type { Facing } from './keyboard';
 import {
   bubuHop, bubuLeave, bubuWalk, handoff, yierHop, yierLeave, yierWalk, type SwitchPose,
 } from './switchPoses';
+import { incomingSwitchAnchors, outgoingSwitchAnchors } from './switchAnchors';
 
 export const characterSwitchMs = 4_720;
 const retreatDuration = 640;
@@ -183,6 +184,29 @@ export function switchHoldUntil(time: number): number {
   if (time < pairStart + pairFade || time >= pairEnd) return 0;
   const frame = pairFrameAt(time);
   return frame === lastPairFrame ? pairEnd : pairStart + (frame + 1) * poseMs;
+}
+
+const anchorHeight = 14;
+
+function anchorAtKeyframes(points: readonly (readonly [number, number, number])[], time: number) {
+  const first = points[0];
+  if (time <= first[0]) return { x: first[1], top: first[2] };
+  for (let i = 1; i < points.length; i++) {
+    const [end, x, top] = points[i];
+    if (time > end) continue;
+    const [start, previousX, previousTop] = points[i - 1];
+    const progress = (time - start) / (end - start);
+    return { x: mix(previousX, x, progress), top: mix(previousTop, top, progress) };
+  }
+  const last = points[points.length - 1];
+  return { x: last[1], top: last[2] };
+}
+
+// 换班对白气泡的锚点（场景坐标）：贴着正在说话的角色头顶移动。
+export function switchSpeakerAnchor(time: number, from: Character, speaker: Character) {
+  const points = speaker === from ? outgoingSwitchAnchors[from] : incomingSwitchAnchors[speaker];
+  const anchor = anchorAtKeyframes(points, Math.max(0, time));
+  return { x: anchor.x, bottom: anchor.top - anchorHeight };
 }
 
 function drawParkedChair(ctx: CanvasRenderingContext2D, character: Character, dx: number, dy: number, alpha: number): void {

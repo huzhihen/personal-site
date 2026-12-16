@@ -1,6 +1,7 @@
 import './pet.css';
 import { beginPetDrag } from './widget';
-import { actionBubbleLines, sceneBubbleLines, type BubbleScene } from './bubbles';
+import { actionBubbleLines, handoverLines, sceneBubbleLines, type BubbleScene } from './bubbles';
+import { appearanceGreeting } from './greetings';
 import { idleInterval, MotionCadence } from './renderCadence';
 import {
   defaultKeyboardLayout, isKeyboardLayout, isMainTypingKey, keyAtPoint, keyForCode, keyPoint, keyPosition,
@@ -22,7 +23,7 @@ import {
   isLateNight, shortIdleCooldownMs, teaDurationMs, shortIdleMaxMs, shortIdleMinMs, shortIdleTriggerChance, type DeskIdlePose,
   type IdleKind,
 } from './idleActions';
-import { characterSwitchMs, drawCharacterSwitch, switchHoldUntil } from './characterSwitch';
+import { characterSwitchMs, drawCharacterSwitch, switchHoldUntil, switchSpeakerAnchor } from './characterSwitch';
 import { drawEntrance, entranceMs } from './entrance';
 import { drawExit, exitHoldUntil, exitMs } from './exit';
 import { drawStretchFrame } from './stretch';
@@ -302,6 +303,7 @@ async function startBearScene(
   const stage = canvas.closest<HTMLDivElement>('.scene-stage')!;
   const widget = canvas.closest<HTMLElement>('.pet-widget');
   const bubbleEl = widget?.querySelector<HTMLDivElement>('#pet-bubble') ?? null;
+  const thoughtEl = widget?.querySelector<HTMLDivElement>('#pet-thought') ?? null;
   const embeddedCollapsed = (): boolean => widget?.classList.contains('is-collapsed') ?? false;
   const projectionControl = document.querySelector<HTMLInputElement>('#pet-key-projection')!;
   const layoutControl = document.querySelector<HTMLSelectElement>('#pet-keyboard-layout');
@@ -479,6 +481,7 @@ async function startBearScene(
           entrancePlayed = true;
           entranceStartedAt = performance.now();
           updateSceneLabel();
+          startAppearanceGreeting(character, 650);
         }
         syncVisibility();
         if (entranceStartedAt !== null) scheduleMotion();
@@ -487,7 +490,7 @@ async function startBearScene(
   }
 
   let selectedCharacter = character;
-  let characterSwitch: { to: Character; startedAt: number } | null = null;
+  let characterSwitch: { to: Character; startedAt: number; thanksShown?: boolean } | null = null;
   let gazeKey: KeyPlacement | undefined;
   let windowVisible = true;
   let nativeReveal = false;
@@ -554,6 +557,13 @@ async function startBearScene(
   let bubbleHideTimer: number | undefined;
   let bubbleRemoveTimer: number | undefined;
   let pokeTimer: number | undefined;
+  let thoughtTimer: number | undefined;
+  let thoughtRemoveTimer: number | undefined;
+  let thoughtCharacter: Character | null = null;
+  let greetingTimer: number | undefined;
+  let bubbleSpeaker: Character | null = null;
+  let bubbleFollowSpeaker = false;
+  const greetedCharacters = new Set<Character>();
   const lastBubbleLine = new Map<string, string>();
 
   function pickBubbleText(poolKey: string, lines: string[]): string {
@@ -566,13 +576,88 @@ async function startBearScene(
     return line;
   }
 
-  function showBubble(text: string, durationMs?: number): void {
+  function clearGreetingTimer(): void {
+    window.clearTimeout(greetingTimer);
+    greetingTimer = undefined;
+  }
+
+  function applyBubbleAnchor(anchor: { x: number; bottom: number } | null): void {
+    if (!bubbleEl) return;
+    if (anchor === null) {
+      bubbleEl.style.removeProperty('--pet-bubble-x');
+      bubbleEl.style.removeProperty('--pet-bubble-bottom');
+      return;
+    }
+    let percent = (anchor.x / scene.width) * 100;
+    const stageBox = stage.getBoundingClientRect();
+    const bubbleWidth = bubbleEl.offsetWidth;
+    if (stageBox.width > 0 && bubbleWidth > 0) {
+      const half = (bubbleWidth / 2 / stageBox.width) * 100 + 1;
+      percent = Math.max(Math.min(percent, 100 - half), half);
+    }
+    const bubbleBottom = Math.min(scene.height - 24, anchor.bottom);
+    bubbleEl.style.setProperty('--pet-bubble-x', `${percent.toFixed(2)}%`);
+    bubbleEl.style.setProperty('--pet-bubble-bottom', `${(100 - bubbleBottom / scene.height * 100).toFixed(2)}%`);
+  }
+
+  function hideThought(): void {
+    window.clearTimeout(thoughtTimer);
+    thoughtTimer = undefined;
+    if (thoughtCharacter !== null) {
+      const previousStatus = `${character}正在想念${thoughtCharacter}`;
+      thoughtCharacter = null;
+      if (status.textContent === previousStatus) status.textContent = '';
+      updateSceneLabel();
+    }
+    if (!thoughtEl) return;
+    window.clearTimeout(thoughtRemoveTimer);
+    thoughtRemoveTimer = undefined;
+    thoughtEl.classList.remove('is-visible');
+    if (thoughtEl.hidden) return;
+    thoughtRemoveTimer = window.setTimeout(() => {
+      thoughtRemoveTimer = undefined;
+      if (thoughtCharacter === null) thoughtEl.hidden = true;
+    }, reducedMotion.matches ? 120 : 240);
+  }
+
+  function showOtherThought(): void {
+    if (!thoughtEl || isHidden()) return;
+    const other: Character = character === '一二' ? '布布' : '一二';
+    window.clearTimeout(thoughtTimer);
+    window.clearTimeout(thoughtRemoveTimer);
+    thoughtRemoveTimer = undefined;
+    thoughtCharacter = other;
+    thoughtEl.dataset.character = character;
+    thoughtEl.dataset.head = other;
+    const box = widget?.getBoundingClientRect();
+    thoughtEl.classList.toggle('is-below', Boolean(box && box.top < 128));
+    thoughtEl.hidden = false;
+    thoughtEl.classList.remove('is-visible');
+    void thoughtEl.offsetWidth;
+    thoughtEl.classList.add('is-visible');
+    updateSceneLabel();
+    status.textContent = `${character}正在想念${other}`;
+    thoughtTimer = window.setTimeout(() => {
+      thoughtTimer = undefined;
+      hideThought();
+    }, 4_200);
+  }
+
+  function showBubble(text: string, durationMs?: number, speaker: Character = character,
+    followSpeaker = false, initialAnchor?: { x: number; bottom: number }): void {
     if (!bubbleEl || !text || isHidden()) return;
+    clearGreetingTimer();
+    hideThought();
+    bubbleSpeaker = speaker;
+    bubbleFollowSpeaker = followSpeaker;
+    if (!followSpeaker) applyBubbleAnchor(null);
+    else if (initialAnchor) applyBubbleAnchor(initialAnchor);
     window.clearTimeout(bubbleHideTimer);
     window.clearTimeout(bubbleRemoveTimer);
-    bubbleEl.dataset.character = character;
+    bubbleEl.dataset.character = speaker;
     const box = widget?.getBoundingClientRect();
-    bubbleEl.classList.toggle('is-below', Boolean(box && box.top < 64));
+    bubbleEl.classList.toggle('is-following', followSpeaker);
+    bubbleEl.classList.toggle('is-below', !followSpeaker && Boolean(box && box.top < 64));
     bubbleEl.textContent = text;
     bubbleEl.hidden = false;
     bubbleEl.classList.remove('is-visible');
@@ -585,21 +670,50 @@ async function startBearScene(
       bubbleRemoveTimer = window.setTimeout(() => {
         bubbleRemoveTimer = undefined;
         bubbleEl.hidden = true;
+        bubbleEl.classList.remove('is-following');
+        bubbleFollowSpeaker = false;
+        bubbleSpeaker = null;
+        applyBubbleAnchor(null);
       }, reducedMotion.matches ? 120 : 220);
     }, visibleMs);
   }
 
   function hideBubble(): void {
+    clearGreetingTimer();
+    hideThought();
     window.clearTimeout(bubbleHideTimer);
     window.clearTimeout(bubbleRemoveTimer);
     bubbleHideTimer = undefined;
     bubbleRemoveTimer = undefined;
+    bubbleFollowSpeaker = false;
+    bubbleSpeaker = null;
     if (bubbleEl) {
-      bubbleEl.classList.remove('is-visible');
+      bubbleEl.classList.remove('is-visible', 'is-following');
       bubbleEl.hidden = true;
       bubbleEl.textContent = '';
     }
+    applyBubbleAnchor(null);
     lastBodyTapAt = 0;
+  }
+
+  function showAppearanceGreeting(who: Character): void {
+    if (greetedCharacters.has(who)) return;
+    const greeting = appearanceGreeting(new Date(), who);
+    greetedCharacters.add(who);
+    showBubble(greeting.text, 3_600, who);
+    status.textContent = `${who}：${greeting.text}`;
+  }
+
+  function startAppearanceGreeting(who: Character, delayMs = 650): void {
+    if (greetedCharacters.has(who) || isHidden()) return;
+    clearGreetingTimer();
+    const fire = (): void => {
+      greetingTimer = undefined;
+      if (isHidden() || characterSwitch || character !== who) return;
+      showAppearanceGreeting(who);
+    };
+    if (delayMs <= 0) fire();
+    else greetingTimer = window.setTimeout(fire, delayMs);
   }
 
   function sceneBubble(scene: BubbleScene, durationMs?: number): void {
@@ -1112,6 +1226,9 @@ async function startBearScene(
       fishingFrameVisible = false;
       const elapsed = now - characterSwitch.startedAt;
       drawCharacterSwitch(ctx, elapsed, character, characterSwitch.to, facing, workstation);
+      if (bubbleFollowSpeaker && bubbleSpeaker && bubbleEl && !bubbleEl.hidden) {
+        applyBubbleAnchor(switchSpeakerAnchor(elapsed, character, bubbleSpeaker));
+      }
       holdUntil = characterSwitch.startedAt + switchHoldUntil(elapsed);
       return;
     }
@@ -1192,6 +1309,7 @@ async function startBearScene(
     const label = exitStartedAt !== null ? `${character}正在蹬桌下班`
       : entranceStartedAt !== null ? `${character}正在从键盘后粗现`
       : characterSwitch ? `${character}正在交接给${characterSwitch.to}`
+      : thoughtCharacter ? `${character}正在想念${thoughtCharacter}`
       : cheekPinchGesture ? `${character}正在被捏脸`
       : activeIdle === null ? `${character}坐在键盘和鼠标前` : `${character}${idleDescriptions[activeIdle.kind]}`;
     canvas.setAttribute('aria-label', label);
@@ -1199,6 +1317,7 @@ async function startBearScene(
 
   // 出场动画只在这里结束：播完、切换角色或窗口隐藏时。
   function endEntrance(now = performance.now()): void {
+    clearGreetingTimer();
     if (entranceStartedAt === null) return;
     entranceStartedAt = null;
     lastActivityAt = now;
@@ -1208,11 +1327,25 @@ async function startBearScene(
   function updateCharacterSwitch(now: number): void {
     if (!characterSwitch && selectedCharacter === character) return;
 
-    if (characterSwitch && now - characterSwitch.startedAt >= characterSwitchMs) {
-      character = characterSwitch.to;
-      characterSwitch = null;
-      updateSceneLabel();
-      status.textContent = `已选择${character}`;
+    if (characterSwitch) {
+      const elapsed = now - characterSwitch.startedAt;
+      if (!characterSwitch.thanksShown && elapsed >= 1_700 && elapsed < characterSwitchMs) {
+        characterSwitch.thanksShown = true;
+        showBubble(handoverLines.thanks, 1_900, characterSwitch.to, true,
+          switchSpeakerAnchor(elapsed, character, characterSwitch.to));
+      }
+      if (elapsed >= characterSwitchMs) {
+        const arrived = characterSwitch.to;
+        characterSwitch = null;
+        character = arrived;
+        bubbleFollowSpeaker = false;
+        bubbleSpeaker = null;
+        bubbleEl?.classList.remove('is-following');
+        applyBubbleAnchor(null);
+        updateSceneLabel();
+        status.textContent = `已选择${character}`;
+        if (selectedCharacter === character) startAppearanceGreeting(character, 0);
+      }
     }
     // 快速切回时先完成当前交接，再按最后一次选择继续。
     if (!characterSwitch && selectedCharacter !== character && !currentDeskIdleAt(now)
@@ -1220,6 +1353,7 @@ async function startBearScene(
       characterSwitch = { to: selectedCharacter, startedAt: now };
       updateSceneLabel();
       status.textContent = `正在切换到${selectedCharacter}`;
+      showBubble(handoverLines.farewell, 1_400, character, true, switchSpeakerAnchor(0, character, character));
     }
   }
 
@@ -1264,7 +1398,29 @@ async function startBearScene(
     return Boolean(activeIdle?.manual || (idleExit?.kind === 'desk' && idleExit.manual));
   }
 
+  function triggerMiss(): void {
+    if (exitStartedAt !== null || isHidden() || characterSwitch) return;
+    const now = performance.now();
+    endEntrance(now);
+    finishRestReminder(now);
+    wakeFromIdle(true);
+    stopCheekPinch(true);
+    stopHeadRub();
+    resetInput(true, true);
+    idleExit = null;
+    lastActivityAt = now;
+    hideBubble();
+    showOtherThought();
+    render();
+    scheduleIdleTick(now);
+    scheduleMotion();
+  }
+
   function triggerInteraction(kind: string): void {
+    if (kind === 'miss') {
+      triggerMiss();
+      return;
+    }
     if (exitStartedAt !== null || isHidden() || characterSwitch) return;
     if (!isInteractionKind(kind)) return;
     if (isShortIdle(kind)) {
@@ -2218,6 +2374,13 @@ async function startBearScene(
       return;
     }
     armRestTimer(restDueAt);
+    if (!entrancePlayed && !embeddedCollapsed()) {
+      entrancePlayed = true;
+      entranceStartedAt = performance.now();
+      updateSceneLabel();
+      startAppearanceGreeting(character, 650);
+      scheduleMotion();
+    }
     // updateIdleScene paints an active idle animation itself.
     if (!activeIdle || exitStartedAt !== null) render();
     updateIdleScene();
@@ -2242,6 +2405,9 @@ async function startBearScene(
   restartRestTimer(performance.now());
   updateSceneLabel();
   resizeCanvas();
-  if (entranceStartedAt !== null) scheduleMotion();
+  if (entranceStartedAt !== null) {
+    startAppearanceGreeting(character, 650);
+    scheduleMotion();
+  }
   updateIdleScene();
 }

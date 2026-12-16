@@ -3,6 +3,11 @@ import type { IdleKind } from './idleActions';
 
 export type BubbleScene = 'tap' | 'doubleTap' | 'headRub' | 'cheekPinch' | 'dragStart' | 'drop' | 'expand';
 
+export const handoverLines = {
+  farewell: '下班啦！',
+  thanks: '辛苦了！',
+} as const;
+
 export const sceneBubbleLines: Record<BubbleScene, Record<Character, string[]>> = {
   tap: {
     一二: [

@@ -448,6 +448,10 @@ function renderMenu(): void {
     exclusiveButton.textContent = character === '一二' ? '补妆' : '抠鼻屎';
     exclusiveButton.dataset.value = character === '一二' ? 'makeup' : 'nosePick';
   }
+  const missButton = menu.querySelector<HTMLButtonElement>('button[data-miss-interact]');
+  if (missButton) {
+    missButton.textContent = character === '一二' ? '想念布布' : '想一二';
+  }
   const collapsed = widget?.classList.contains('is-collapsed') ?? false;
   if (menuInteractionGroup) menuInteractionGroup.hidden = collapsed;
   const dockButton = menu.querySelector<HTMLButtonElement>('button[data-action="dock"]');

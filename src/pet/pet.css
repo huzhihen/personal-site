@@ -107,7 +107,7 @@ html[data-theme="dark"] .pet-widget {
   position: absolute;
   z-index: 3;
   bottom: calc(100% - var(--pet-bubble-overlap, 14px));
-  left: 50%;
+  left: var(--pet-bubble-x, 50%);
   width: max-content;
   max-width: min(100%, 288px);
   padding: 7px 12px;
@@ -126,6 +126,12 @@ html[data-theme="dark"] .pet-widget {
   transform: translate(-50%, 6px) scale(0.86);
   transform-origin: 50% 100%;
   transition: opacity 0.16s ease, transform 0.18s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.pet-widget .pet-bubble.is-following {
+  bottom: var(--pet-bubble-bottom, calc(100% - var(--pet-bubble-overlap, 14px)));
+  transform: translate(-50%, 0);
+  transition: opacity 0.12s linear;
 }
 
 .pet-widget .pet-bubble[data-character="一二"] {
@@ -193,8 +199,144 @@ html[data-theme="dark"] .pet-widget .pet-bubble[data-character="布布"] {
   transform: translate(-50%, 0) scale(1);
 }
 
+.pet-widget .pet-bubble.is-following.is-visible {
+  bottom: var(--pet-bubble-bottom, calc(100% - var(--pet-bubble-overlap, 14px)));
+  transform: translate(-50%, 0);
+  transition: opacity 0.12s linear;
+}
+
 .pet-widget .pet-bubble[hidden] {
   display: none;
+}
+
+/* ---------- "Miss you" thought cloud ---------- */
+
+.pet-widget .pet-thought {
+  --pet-thought-bg: #fff4ee;
+  --pet-thought-border: #cf7f76;
+  --pet-thought-shadow: rgba(207, 127, 118, 0.38);
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: calc(100% - 7cqw);
+  width: 44%;
+  max-width: 134px;
+  aspect-ratio: 121 / 89;
+  opacity: 0;
+  transform: translate(-50%, 6px) scale(0.72);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.24s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.pet-widget .pet-thought[data-character="布布"] {
+  --pet-thought-bg: #f7ddc0;
+  --pet-thought-border: #965c3f;
+  --pet-thought-shadow: rgba(150, 92, 63, 0.38);
+}
+
+html[data-theme="dark"] .pet-widget .pet-thought {
+  --pet-thought-bg: #3b2a2a;
+  --pet-thought-border: #e9b4ac;
+  --pet-thought-shadow: rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme="dark"] .pet-widget .pet-thought[data-character="布布"] {
+  --pet-thought-bg: #3a2b21;
+  --pet-thought-border: #e4ad92;
+}
+
+.pet-widget .pet-thought[hidden] {
+  display: none;
+}
+
+.pet-widget .pet-thought.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+.pet-widget .pet-thought.is-below {
+  top: calc(100% + 1.2cqw);
+  bottom: auto;
+  transform-origin: 50% 0;
+}
+
+.pet-widget .pet-thought-inner {
+  position: absolute;
+  inset: 0;
+}
+
+.pet-widget .pet-thought.is-visible .pet-thought-inner {
+  animation: pet-thought-bob 2.4s ease-in-out 0.2s infinite;
+}
+
+.pet-widget .pet-thought-cloud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pet-widget .pet-thought-cloud-outline {
+  fill: var(--pet-thought-border);
+  stroke: var(--pet-thought-border);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.pet-widget .pet-thought-cloud-fill {
+  fill: var(--pet-thought-bg);
+}
+
+.pet-widget .pet-thought-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: none;
+  width: 48%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 3px 4px rgba(72, 36, 28, 0.22));
+}
+
+.pet-widget .pet-thought[data-head="一二"] .pet-thought-icon[data-head="一二"],
+.pet-widget .pet-thought[data-head="布布"] .pet-thought-icon[data-head="布布"] {
+  display: block;
+}
+
+.pet-widget .pet-thought-dot {
+  position: absolute;
+  aspect-ratio: 1;
+  border: 2px solid var(--pet-thought-border);
+  border-radius: 50%;
+  background: var(--pet-thought-bg);
+  box-shadow: 0 3px 6px -2px var(--pet-thought-shadow);
+}
+
+.pet-widget .pet-thought-dot--1 {
+  left: 57%;
+  top: 92%;
+  width: 7.4%;
+}
+
+.pet-widget .pet-thought-dot--2 {
+  left: 51%;
+  top: 99%;
+  width: 5.6%;
+}
+
+.pet-widget .pet-thought.is-below .pet-thought-dot--1 {
+  top: -8%;
+}
+
+.pet-widget .pet-thought.is-below .pet-thought-dot--2 {
+  top: -18%;
+}
+
+@keyframes pet-thought-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
 }
 
 html[data-theme="dark"] .pet-widget #bear-scene {
@@ -553,6 +695,23 @@ html[data-theme="dark"] .pet-widget #bear-scene {
 
   .pet-widget .pet-bubble.is-visible {
     transform: translate(-50%, 0);
+  }
+
+  .pet-widget .pet-bubble.is-following.is-visible {
+    transform: translate(-50%, 0);
+  }
+
+  .pet-widget .pet-thought {
+    transform: translate(-50%, 0);
+    transition: opacity 0.12s linear;
+  }
+
+  .pet-widget .pet-thought.is-visible {
+    transform: translate(-50%, 0);
+  }
+
+  .pet-widget .pet-thought.is-visible .pet-thought-inner {
+    animation: none;
   }
 }
 
